@@ -4,7 +4,7 @@ Tags: user history, user log, audit log, change username, user tracking
 Requires at least: 6.0
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.14.0
+Stable tag: 1.15.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -25,6 +25,7 @@ User History tracks all changes made to user profiles and displays a complete hi
 * **User History Settings** - Admin menu after Users with retention, IP collection, and Clear All Logs
 * **Lock Accounts** - Lock a user to sign them out and block logins; one-time Lock User Account migration
 * **Login and session monitoring** - Optional login recording (off by default) and a Sessions tab with Log Out Everywhere
+* **Application passwords** - Account History → Sessions lists WordPress application passwords for people who can edit users, and Revoke removes one. It does not create a password or change the account password. There is no on/off switch
 * **Dashboard Access** - Optional /wp-admin restriction (off by default). Enabling requires manage_user_history and manage_options
 * **Username Restrictions** - Optional registration username rules (off by default) with a Test Usernames tool
 * **Activity Log** - Optional site-wide log of content, media, comments, users, logins, extensions, and settings (off by default)
@@ -75,7 +76,7 @@ Encryption protects stored history from casual database reading. It does not pro
 
 = Does this plugin store passwords? =
 
-No. The plugin only logs that a password was changed, along with the date and who changed it. No password values (hashed or otherwise) are ever stored.
+No. The plugin only logs that a password was changed, along with the date and who changed it. No password values (hashed or otherwise) are ever stored. Revoking an application password records the name and that it was revoked. It does not record the password.
 
 = Can I search for users by their old email? =
 
@@ -135,6 +136,8 @@ On activation or upgrade, users with baba_user_locked set to yes are copied to u
 
 Turn on Record logins under User History → Settings. It stays off until you do. Failed logins are stored only for existing accounts. Passwords are never stored. Account History → Sessions is always available to people who can edit that user. Sessions are listed newest first. The first view shows 25. Load Pages shows the older ones, 100 per page, underneath those 25. Session tokens are not deleted. New sessions store a public client IP from CF-Connecting-IP, X-Real-IP, or the client address in X-Forwarded-For when the server address is the proxy. Sessions already stored keep that older IP until they end. Record IP addresses still applies only to history and activity rows.
 
+On that same Sessions tab, Application Passwords lists the WordPress application passwords already on the account: name, created time, last used time, and last IP. Revoke removes that one password. Apps using it stop working. The account password is not changed, and this screen does not create a new password. You need to be able to edit users and that account. Someone who can only edit their own nicename does not see the list. There is no site-wide switch. Who Can Edit Whom still applies when it is on. The password itself is never shown or stored in account history. Revoking writes an Account History row with the name and Revoked.
+
 = How do I restrict the dashboard? =
 
 Open User History → Dashboard Access and turn on Restrict Dashboard Access. This stays off until you do. Enabling it requires manage_user_history and manage_options. A subscriber is redirected; administrators are not. Allow profile keeps profile.php reachable. AJAX stays unlocked unless you check that box. Remove Dashboard Access settings are imported once if present; the switch is not turned on automatically.
@@ -190,6 +193,11 @@ Open User History → Username Restrictions and turn the feature on. It stays of
 3. Search results showing users found by previous email/username
 
 == Changelog ==
+
+= 1.15.0 =
+* Added an Application Passwords list on Account History → Sessions for people who can edit users
+* Revoke removes one existing WordPress application password. The account password is not changed, and this screen does not create a new password
+* There is no on/off switch. Who Can Edit Whom still applies when it is on. Someone who can only edit their own nicename does not see the list
 
 = 1.14.0 =
 * Added User History → Who Can Edit Whom, a role matrix that stays off until an admin turns it on
@@ -333,6 +341,9 @@ Open User History → Username Restrictions and turn the feature on. It stays of
 * Account History display on user edit page
 
 == Upgrade Notice ==
+
+= 1.15.0 =
+Account History → Sessions lists WordPress application passwords for people who can edit that user. Revoke removes one. It does not create a password or change who can edit whom.
 
 = 1.14.0 =
 User History has an optional Who Can Edit Whom matrix. It stays off, so who can edit users does not change until you turn it on and uncheck a box. Your own profile and nicename are unchanged.

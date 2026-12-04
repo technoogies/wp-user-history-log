@@ -53,6 +53,7 @@ The suite checks that:
 - staff notes and tags are user meta, visible only to people who can edit users, with an All Users tag filter, and personal-data erasure removes them without deleting account history;
 - a successful login stamps last login even when login recording is off, Users shows that time, the duplicate screen is read-only, and the CSV uses that same site user list behind manage_user_history and list_users;
 - the who-can-edit-whom matrix stays off until saved by someone with manage_user_history and manage_options, denies edit/delete/promote/remove only for unchecked pairs, does not grant edit_users, and still lets a user edit their own nicename;
+- application password inventory lists and revokes existing WordPress application passwords on the Sessions tab for people who can edit users and that account, does not create a password or change the account password, hides the hash, and follows the who-can-edit-whom matrix when it is on;
 - the empty-history notice is built with text nodes instead of a jQuery `.html()` string;
 - plugin header Version matches the readme stable tag;
 - GitHub Release tags 1.8.0 and v1.8.0 normalize to the same version;

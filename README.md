@@ -1,6 +1,6 @@
 # User Management & History
 
-A WordPress plugin that records account history and helps admins manage users: change username, edit nicename, delete user, lock or unlock accounts, and monitor logins and sessions. It also offers dashboard access control, registration username rules, a site-wide activity log, unique nicenames, and updates from GitHub Releases.
+A WordPress plugin that records account history and helps admins manage users: change username, edit nicename, delete user, lock or unlock accounts, and monitor logins and sessions. It also lists and revokes WordPress application passwords, and offers dashboard access control, registration username rules, a site-wide activity log, unique nicenames, and updates from GitHub Releases.
 
 <img width="1547" height="1071" alt="image" src="https://github.com/user-attachments/assets/1ba77413-4e63-416b-8ca4-242e499acadb" />
 
@@ -18,6 +18,7 @@ A WordPress plugin that records account history and helps admins manage users: c
 - **User History Settings** - A User History admin menu (after Users) with retention, IP collection, and Clear All Logs
 - **Lock Accounts** - Lock a user to sign them out and block logins; migrate existing Lock User Account flags once
 - **Login and session monitoring** - Optional login/logout/failed-login history (off by default) and a Sessions tab with Log Out Everywhere
+- **Application passwords** - On that Sessions tab, people who can edit users can list and revoke WordPress application passwords. This does not create a password or change the account password. There is no on/off switch
 - **Dashboard Access** - Optional `/wp-admin` restriction (off by default). Enabling it requires `manage_user_history` and `manage_options`
 - **Registration username rules** - Optional rules for new registrations (off by default) with a Test Usernames tool
 - **Activity Log** - Optional site-wide log of content, media, comments, users, logins, extensions, and settings (off by default)
@@ -233,6 +234,8 @@ Accounts already locked by the Lock User Account plugin (`baba_user_locked = yes
 
 The **Sessions** tab is always available to people who can edit that user. The list is newest login first. The first view shows 25 sessions. **Load Pages** shows the older ones, 100 per page, under those 25. Session tokens stay stored. **Log Out Everywhere** requires `edit_users` and `edit_user`. Confirming it on your own account warns that you will be signed out too.
 
+**Application Passwords** is on that same tab for people who can edit users and that account. It lists the WordPress application passwords already stored for the account: name, created time, last used time, and last IP. **Revoke** removes that one password. Apps using it stop working. The account password is not changed, and this screen does not create a new password. There is no site-wide switch. Someone who can only edit their own nicename does not see the list. When **Who Can Edit Whom** is on, an unchecked pair cannot see or revoke those passwords. The password value is never shown. Account History records the name and Revoked, encrypted, and does not make the name searchable.
+
 New logins store the visitor IP when `CF-Connecting-IP`, `X-Real-IP`, or the client address in `X-Forwarded-For` is a public IP. That replaces the proxy address WordPress would have copied from `REMOTE_ADDR`. Sessions already stored keep the old server IP until they end. **Record IP addresses** still applies only to history and activity rows, which stay on `REMOTE_ADDR`.
 
 ### Dashboard access
@@ -284,6 +287,11 @@ Each row is the role doing the editing. Each column is the role on the account b
 You can still edit your own profile. Nicename stays under Nickname. You can edit your own nicename. Changing someone else's nicename still requires permission to edit that account. On a multisite network, a super admin can still edit every user.
 
 ## Changelog
+
+### 1.15.0
+- Added an Application Passwords list on Account History → Sessions for people who can edit users
+- Revoke removes one existing WordPress application password. The account password is not changed, and this screen does not create a new password
+- There is no on/off switch. Who Can Edit Whom still applies when it is on. Someone who can only edit their own nicename does not see the list
 
 ### 1.14.0
 - Added User History → Who Can Edit Whom, a role matrix that stays off until an admin turns it on

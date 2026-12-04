@@ -583,6 +583,10 @@ class User_History_Login_Tracker {
             $output .= '</p>';
         }
 
+        if (class_exists('User_History_Application_Passwords')) {
+            $output .= User_History_Application_Passwords::get_instance($this->plugin)->render_for_user($user);
+        }
+
         return $output;
     }
 

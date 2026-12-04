@@ -49,6 +49,9 @@ function user_history_uninstall_current_site() {
     delete_option('user_history_login_tracking_enabled');
     delete_option('user_history_locked_message');
     delete_option('user_history_migrated_lock');
+    delete_option('user_history_login_lockout_enabled');
+    delete_option('user_history_login_lockout_attempts');
+    delete_option('user_history_login_lockout_minutes');
     delete_option('user_history_dashboard_access_enabled');
     delete_option('user_history_dashboard_access_switch');
     delete_option('user_history_dashboard_access_cap');
@@ -80,6 +83,7 @@ function user_history_uninstall_current_site() {
 
     if (function_exists('delete_metadata')) {
         delete_metadata('user', 0, 'user_history_locked', '', true);
+        delete_metadata('user', 0, 'user_history_login_failures', '', true);
         delete_metadata('user', 0, 'user_history_disable_gravatar', '', true);
         delete_metadata('user', 0, 'user_history_staff_note', '', true);
         delete_metadata('user', 0, 'user_history_staff_tag', '', true);

@@ -66,8 +66,13 @@ final class MultisiteEditMatrixTest extends WP_UnitTestCase
         $this->pinNicename($subscriber, 'ms-matrix-subscriber');
 
         $matrix = User_History_Edit_Matrix::get_instance();
+        delete_option(User_History_Edit_Matrix::OPTION_ENABLED);
+        delete_option(User_History_Edit_Matrix::OPTION_MATRIX);
         wp_set_current_user($manager);
         $this->assertFalse($matrix->is_enabled());
+        $this->assertFalse($matrix->pair_is_checked('account_manager', 'subscriber'));
+        $this->assertFalse($matrix->pair_is_checked('administrator', 'author'));
+        $this->assertFalse(get_option(User_History_Edit_Matrix::OPTION_MATRIX, false));
         $this->assertTrue(current_user_can('edit_users'));
         $this->assertTrue(current_user_can('edit_user', $subscriber));
 

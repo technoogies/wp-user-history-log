@@ -27,6 +27,7 @@ A WordPress plugin that records account history and helps admins manage users: c
 - **Last login** - A Last login column on Users. It stores the time of a successful login even when login recording is off
 - **Duplicate users** - A read-only User History screen that lists accounts on this site sharing an email or username
 - **User CSV** - Download that same user list, including last login. Requires `manage_user_history` and `list_users`. The file does not lock or change anyone
+- **Who can edit whom** - Optional role matrix under User History. Off until an admin turns it on. Unchecking a box stops a role that can already edit users from editing that role. It does not grant edit access. Your own profile, including nicename under Nickname, stays editable
 - **GitHub Release updates** - The Plugins screen shows updates from this repo’s public GitHub Releases (no WordPress.org listing and no GitHub token)
 - **Privacy Export** - WordPress personal-data export includes decrypted account history, plus any staff note, tags, and last login. Erasure removes the note, tags, and last-login stamp. The audit trail stays unless an operator explicitly allows removal
 - **Multisite Compatible** - Works with WordPress multisite installations
@@ -274,7 +275,20 @@ New accounts get a nicename from the display name, or from first and last name o
 
 **Users** has **Rewrite matching nicenames**. That button only counts. The next screen shows how many accounts still use the username as the nicename and how many already differ. **Update matching nicenames** asks you to confirm, then rewrites only the matches, using the same display-name or first-and-last rule. A username such as `a-addavies` whose nicename is still `a-addavies` is included. Usernames are not changed. You need to be allowed to edit users.
 
+### Who can edit whom
+
+**User History → Who Can Edit Whom** is off until you turn it on. WordPress keeps deciding who can edit users until then. Saving a change needs `manage_user_history` and `manage_options`.
+
+Each row is the role doing the editing. Each column is the role on the account being edited. A checked box does not give that role edit access. After you turn the matrix on, an unchecked box stops that row from editing, deleting, or changing the role of accounts with that column role. On **Users**, Edit and Delete disappear for those accounts. Opening that profile directly is refused.
+
+You can still edit your own profile. Nicename stays under Nickname. You can edit your own nicename. Changing someone else's nicename still requires permission to edit that account. On a multisite network, a super admin can still edit every user.
+
 ## Changelog
+
+### 1.14.0
+- Added User History → Who Can Edit Whom, a role matrix that stays off until an admin turns it on
+- Unchecking a box stops a role that can already edit users from editing, deleting, or changing the role of that other role. Checked boxes do not grant edit access
+- Your own profile stays editable. Nicename stays under Nickname. On multisite, a super admin can still edit every user
 
 ### 1.13.0
 - Added a Last login column on Users. A successful login saves the time even when login recording is off

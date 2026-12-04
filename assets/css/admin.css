@@ -275,6 +275,24 @@
     color: #b32d2e;
 }
 
+.user-history-edit-matrix-wrap {
+    overflow-x: auto;
+    max-width: 100%;
+    margin-top: 4px;
+}
+
+.user-history-edit-matrix th,
+.user-history-edit-matrix td {
+    text-align: center;
+    vertical-align: middle;
+}
+
+.user-history-edit-matrix .role-name,
+.user-history-edit-matrix tbody th {
+    text-align: left;
+    white-space: nowrap;
+}
+
 /* ==========================================================================
    Account History tabs
    ========================================================================== */

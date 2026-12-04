@@ -4,7 +4,7 @@
  * Plugin Name: WP User History Log
  * Plugin URI: https://github.com/technoogies/wp-user-history-log
  * Description: Tracks changes made to user accounts (name, email, username, nicename, etc.) Adds NiceName edit field and displays a history log on the user edit page.
- * Version: 1.13.0
+ * Version: 1.14.0
  * Author: Technoogies / gpt 5.1 codex | from WPZOOM user-history
  * Author URI: https://technoogies.com
  * License: GPL v2 or later
@@ -273,6 +273,7 @@ class User_History {
         $this->boot_nicename_rewrite();
         $this->boot_staff_notes();
         $this->boot_user_directory();
+        $this->boot_edit_matrix();
         $this->boot_update_checker();
     }
 
@@ -895,6 +896,7 @@ class User_History {
                 'user-history_page_user-history-lock-accounts',
                 'user-history_page_user-history-dashboard-access',
                 'user-history_page_user-history-username-restrictions',
+                'user-history_page_user-history-edit-matrix',
             ],
             true
         );
@@ -2299,6 +2301,11 @@ class User_History {
         User_History_User_Directory::get_instance();
     }
 
+    private function boot_edit_matrix() {
+        require_once USER_HISTORY_PLUGIN_DIR . 'includes/class-edit-matrix.php';
+        User_History_Edit_Matrix::get_instance();
+    }
+
     private function boot_update_checker() {
         require_once USER_HISTORY_PLUGIN_DIR . 'includes/class-update-checker.php';
         User_History_Update_Checker::get_instance();
@@ -3431,6 +3438,7 @@ require_once USER_HISTORY_PLUGIN_DIR . 'includes/class-nicename-rewrite.php';
 require_once USER_HISTORY_PLUGIN_DIR . 'includes/class-profile-photo.php';
 require_once USER_HISTORY_PLUGIN_DIR . 'includes/class-staff-notes.php';
 require_once USER_HISTORY_PLUGIN_DIR . 'includes/class-user-directory.php';
+require_once USER_HISTORY_PLUGIN_DIR . 'includes/class-edit-matrix.php';
 require_once USER_HISTORY_PLUGIN_DIR . 'includes/class-update-checker.php';
 
 // Initialize the plugin

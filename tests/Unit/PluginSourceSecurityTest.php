@@ -349,6 +349,40 @@ final class PluginSourceSecurityTest extends TestCase
         $this->assertStringContainsString('if (!$delete_data)', $uninstall);
     }
 
+    public function test_edit_matrix_stays_off_and_does_not_grant_capabilities(): void
+    {
+        $matrix = file_get_contents(dirname(__DIR__, 2) . '/includes/class-edit-matrix.php');
+        $this->assertNotFalse($matrix);
+
+        $this->assertStringContainsString("if (!defined('ABSPATH'))", $matrix);
+        $this->assertStringContainsString("OPTION_ENABLED = 'user_history_edit_matrix_enabled'", $matrix);
+        $this->assertStringContainsString("get_option(self::OPTION_ENABLED, '0')", $matrix);
+        $this->assertStringContainsString("add_filter('map_meta_cap'", $matrix);
+        $this->assertStringContainsString("return ['do_not_allow'];", $matrix);
+        $this->assertStringContainsString('current_operator_can_save', $matrix);
+        $this->assertStringContainsString('User_History::CLEAR_HISTORY_CAPABILITY', $matrix);
+        $this->assertStringContainsString("current_user_can('manage_options')", $matrix);
+        $this->assertStringContainsString('is_super_admin($actor_id)', $matrix);
+        $this->assertStringContainsString('$actor_id === $target_id', $matrix);
+        $this->assertStringContainsString('function user_may_edit(', $matrix);
+        $this->assertStringNotContainsString('add_cap(', $matrix);
+        $this->assertStringNotContainsString('add_role(', $matrix);
+        $this->assertStringNotContainsString('TRUNCATE', $matrix);
+        $this->assertStringNotContainsString('wp_ajax_nopriv_', $matrix);
+        $this->assertStringNotContainsString('wp_ajax_', $matrix);
+        $this->assertStringNotContainsString('user_history_retention_days', $matrix);
+        $this->assertStringContainsString('Nicename stays under Nickname', $matrix);
+
+        $this->assertStringContainsString('boot_edit_matrix', $this->source);
+        $this->assertStringContainsString('class-edit-matrix.php', $this->source);
+        $this->assertStringContainsString('user-history_page_user-history-edit-matrix', $this->source);
+
+        $uninstall = file_get_contents(dirname(__DIR__, 2) . '/uninstall.php');
+        $this->assertNotFalse($uninstall);
+        $this->assertStringContainsString("delete_option('user_history_edit_matrix_enabled')", $uninstall);
+        $this->assertStringContainsString("delete_option('user_history_edit_matrix')", $uninstall);
+    }
+
     public function test_nicename_policy_uses_capabilities_instead_of_role_slugs(): void
     {
         $this->assertStringContainsString('current_operator_can_change_nicename', $this->source);

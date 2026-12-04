@@ -4,7 +4,7 @@
  * Plugin Name: WP User History Log
  * Plugin URI: https://github.com/technoogies/wp-user-history-log
  * Description: Tracks changes made to user accounts (name, email, username, nicename, etc.) Adds NiceName edit field and displays a history log on the user edit page.
- * Version: 1.14.0
+ * Version: 1.15.0
  * Author: Technoogies / gpt 5.1 codex | from WPZOOM user-history
  * Author URI: https://technoogies.com
  * License: GPL v2 or later
@@ -108,6 +108,7 @@ class User_History {
         'description',
         'user_nicename',
         'user_session',
+        'application_password',
     ];
 
     /**
@@ -266,6 +267,7 @@ class User_History {
         $this->load_settings();
         $this->boot_lock_feature();
         $this->boot_login_tracker();
+        $this->boot_application_passwords();
         $this->boot_dashboard_access();
         $this->boot_username_restrictions();
         $this->boot_activity_log();
@@ -933,6 +935,7 @@ class User_History {
             'lockNonce' => wp_create_nonce('user_history_lock'),
             'destroySessionsNonce' => wp_create_nonce('user_history_destroy_sessions'),
             'loadSessionPagesNonce' => wp_create_nonce('user_history_load_session_pages'),
+            'revokeApplicationPasswordNonce' => wp_create_nonce('user_history_revoke_application_password'),
             'userId'  => $user_id,
             'currentUserId' => get_current_user_id(),
             'i18n'    => [
@@ -962,6 +965,10 @@ class User_History {
                 'sessionsPage'  => __('Page %1$d of %2$d', 'user-history'),
                 'emptyLogins'   => __('No login events have been recorded yet.', 'user-history'),
                 'noSessions'    => __('No active sessions.', 'user-history'),
+                'confirmRevokeApplicationPassword' => __('Revoke this application password? Apps using it will stop working. The account password is not changed.', 'user-history'),
+                'revokingApplicationPassword' => __('Working...', 'user-history'),
+                'revokeApplicationPassword' => __('Revoke', 'user-history'),
+                'noApplicationPasswords' => __('No application passwords.', 'user-history'),
                 'loading'       => __('Loading...', 'user-history'),
                 'loadMore'      => __('Load More', 'user-history'),
                 'emptyLog'      => __('No changes have been recorded yet.', 'user-history'),
@@ -2259,6 +2266,11 @@ class User_History {
         User_History_Login_Tracker::get_instance($this);
     }
 
+    private function boot_application_passwords() {
+        require_once USER_HISTORY_PLUGIN_DIR . 'includes/class-application-passwords.php';
+        User_History_Application_Passwords::get_instance($this);
+    }
+
     private function boot_dashboard_access() {
         require_once USER_HISTORY_PLUGIN_DIR . 'includes/class-dashboard-access.php';
         User_History_Dashboard_Access::get_instance($this)->maybe_import_rda_settings();
@@ -3431,6 +3443,7 @@ class User_History {
 require_once USER_HISTORY_PLUGIN_DIR . 'includes/class-settings.php';
 require_once USER_HISTORY_PLUGIN_DIR . 'includes/class-lock.php';
 require_once USER_HISTORY_PLUGIN_DIR . 'includes/class-login-tracker.php';
+require_once USER_HISTORY_PLUGIN_DIR . 'includes/class-application-passwords.php';
 require_once USER_HISTORY_PLUGIN_DIR . 'includes/class-dashboard-access.php';
 require_once USER_HISTORY_PLUGIN_DIR . 'includes/class-username-restrictions.php';
 require_once USER_HISTORY_PLUGIN_DIR . 'includes/class-new-user-nicename.php';

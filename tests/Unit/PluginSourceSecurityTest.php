@@ -383,6 +383,60 @@ final class PluginSourceSecurityTest extends TestCase
         $this->assertStringContainsString("delete_option('user_history_edit_matrix')", $uninstall);
     }
 
+    public function test_application_password_inventory_uses_wordpress_passwords_only(): void
+    {
+        $inventory = file_get_contents(dirname(__DIR__, 2) . '/includes/class-application-passwords.php');
+        $this->assertNotFalse($inventory);
+
+        $this->assertStringContainsString("if (!defined('ABSPATH'))", $inventory);
+        $this->assertStringContainsString("wp_ajax_' . self::REVOKE_ACTION", $inventory);
+        $this->assertStringNotContainsString('wp_ajax_nopriv_', $inventory);
+        $this->assertStringContainsString("current_user_can('edit_users')", $inventory);
+        $this->assertStringContainsString("current_user_can('edit_user', \$user_id)", $inventory);
+        $this->assertStringContainsString('WP_Application_Passwords::get_user_application_passwords', $inventory);
+        $this->assertStringContainsString('WP_Application_Passwords::delete_application_password', $inventory);
+        $this->assertStringContainsString('check_ajax_referer', $inventory);
+        $this->assertStringContainsString("FIELD_NAME = 'application_password'", $inventory);
+        $this->assertStringNotContainsString('create_new_application_password', $inventory);
+        $this->assertStringNotContainsString('wp_generate_password', $inventory);
+        $this->assertStringNotContainsString('wp_hash_password', $inventory);
+        $this->assertStringNotContainsString('wp_set_password', $inventory);
+        $this->assertStringNotContainsString('register_setting', $inventory);
+        $this->assertStringNotContainsString('TRUNCATE', $inventory);
+        $this->assertStringNotContainsString('ipinfo.io', $inventory);
+        $this->assertStringNotContainsString('innerHTML', $inventory);
+        $this->assertStringNotContainsString('add_role(', $inventory);
+        $this->assertStringNotContainsString('add_cap(', $inventory);
+        $this->assertStringNotContainsString('user_history_retention_days', $inventory);
+        $this->assertStringNotContainsString("['password']", $inventory);
+
+        $this->assertStringContainsString('boot_application_passwords', $this->source);
+        $this->assertStringContainsString('class-application-passwords.php', $this->source);
+        $this->assertStringNotContainsString('create_new_application_password', $this->source);
+        $this->assertSame(
+            1,
+            preg_match('/private \$sensitive_fields = \[([\s\S]*?)\];/', $this->source, $sensitive)
+        );
+        $this->assertStringContainsString("'application_password'", $sensitive[1]);
+        $this->assertSame(
+            1,
+            preg_match('/private \$searchable_fields = \[([\s\S]*?)\];/', $this->source, $searchable)
+        );
+        $this->assertStringNotContainsString('application_password', $searchable[1]);
+
+        $script = file_get_contents(dirname(__DIR__, 2) . '/assets/js/admin.js');
+        $this->assertNotFalse($script);
+        $this->assertStringContainsString('initApplicationPasswords', $script);
+        $this->assertStringContainsString('user_history_revoke_application_password', $script);
+        $this->assertStringContainsString('createTextNode', $script);
+        $this->assertStringNotContainsString('innerHTML', $script);
+
+        $uninstall = file_get_contents(dirname(__DIR__, 2) . '/uninstall.php');
+        $this->assertNotFalse($uninstall);
+        $this->assertStringNotContainsString('_application_passwords', $uninstall);
+        $this->assertStringNotContainsString('delete_application_password', $uninstall);
+    }
+
     public function test_nicename_policy_uses_capabilities_instead_of_role_slugs(): void
     {
         $this->assertStringContainsString('current_operator_can_change_nicename', $this->source);

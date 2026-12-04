@@ -15,6 +15,7 @@
         initLockToggle();
         initDestroySessions();
         initSessionPages();
+        initApplicationPasswords();
     });
 
     const i18n = userHistoryData.i18n || {};
@@ -757,6 +758,118 @@
             empty.removeChild(empty.firstChild);
         }
         empty.appendChild(document.createTextNode(emptyText));
+    }
+
+    /**
+     * Revoke one WordPress application password from the Sessions tab.
+     */
+    function initApplicationPasswords() {
+        const root = document.getElementById('user-history-app-passwords');
+
+        if (!root) {
+            return;
+        }
+
+        root.addEventListener('click', function (event) {
+            const target = event.target;
+            if (!target || !target.closest) {
+                return;
+            }
+
+            const button = target.closest('.user-history-revoke-app-password');
+            if (!button || button.disabled) {
+                return;
+            }
+
+            event.preventDefault();
+            revokeApplicationPassword(button);
+        });
+    }
+
+    function revokeApplicationPassword(button) {
+        const confirmText = i18n.confirmRevokeApplicationPassword
+            || 'Revoke this application password? Apps using it will stop working. The account password is not changed.';
+
+        if (!confirm(confirmText)) {
+            return;
+        }
+
+        if (button.classList.contains('loading')) {
+            return;
+        }
+
+        const message = document.getElementById('user-history-app-passwords-message');
+        const userId = parseInt(button.getAttribute('data-user-id') || userHistoryData.userId, 10);
+        const uuid = button.getAttribute('data-uuid') || '';
+
+        if (!userId || !uuid) {
+            return;
+        }
+
+        const original = button.textContent;
+        setLockMessage(message, '');
+        button.classList.add('loading');
+        button.disabled = true;
+        button.textContent = i18n.revokingApplicationPassword || 'Working...';
+
+        $.ajax({
+            url: userHistoryData.ajaxUrl,
+            type: 'POST',
+            dataType: 'json',
+            data: {
+                action: 'user_history_revoke_application_password',
+                nonce: userHistoryData.revokeApplicationPasswordNonce,
+                user_id: userId,
+                uuid: uuid
+            }
+        })
+        .done(function (response) {
+            if (response && response.success) {
+                const text = response.data && response.data.message
+                    ? response.data.message
+                    : i18n.success || 'Success.';
+                setLockMessage(message, text, true);
+                removeApplicationPasswordRow(button);
+                return;
+            }
+
+            const errorText = response && response.data && response.data.message
+                ? response.data.message
+                : i18n.errorGeneric || 'Something went wrong. Please try again.';
+            setLockMessage(message, errorText, false);
+            button.classList.remove('loading');
+            button.disabled = false;
+            button.textContent = i18n.revokeApplicationPassword || original;
+        })
+        .fail(function () {
+            setLockMessage(message, i18n.errorGeneric || 'Something went wrong. Please try again.', false);
+            button.classList.remove('loading');
+            button.disabled = false;
+            button.textContent = i18n.revokeApplicationPassword || original;
+        });
+    }
+
+    function removeApplicationPasswordRow(button) {
+        const row = button.closest('tr');
+        const tbody = document.getElementById('user-history-app-passwords-rows');
+
+        if (row && row.parentNode) {
+            row.parentNode.removeChild(row);
+        }
+
+        if (!tbody || tbody.querySelector('tr')) {
+            return;
+        }
+
+        const emptyRow = document.createElement('tr');
+        const cell = document.createElement('td');
+        const paragraph = document.createElement('p');
+        cell.colSpan = 5;
+        paragraph.className = 'user-history-empty';
+        paragraph.appendChild(document.createTextNode(i18n.noApplicationPasswords || 'No application passwords.'));
+        cell.appendChild(paragraph);
+        emptyRow.appendChild(cell);
+        tbody.appendChild(emptyRow);
     }
 
     function initLockToggle() {

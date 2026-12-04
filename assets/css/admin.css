@@ -321,6 +321,14 @@
     margin-right: 8px;
 }
 
+.user-history-app-passwords {
+    margin-top: 28px;
+}
+
+.user-history-app-passwords h3 {
+    margin: 0 0 8px;
+}
+
 /* ==========================================================================
    Account lock
    ========================================================================== */

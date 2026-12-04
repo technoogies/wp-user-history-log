@@ -330,11 +330,107 @@ final class EditMatrixTest extends WP_UnitTestCase
 
         $this->assertStringContainsString('Who Can Edit Whom', $html);
         $this->assertStringContainsString('Off by default', $html);
+        $this->assertStringContainsString('every box starts unchecked', $html);
         $this->assertStringContainsString('Nicename stays under Nickname', $html);
         $this->assertStringContainsString('name="user_history_edit_matrix_enabled"', $html);
         $this->assertStringContainsString('name="user_history_edit_matrix[administrator][subscriber]"', $html);
         $this->assertStringContainsString('Allow Administrator to edit Subscriber', $html);
         $this->assertDoesNotMatchRegularExpression('/name="user_history_edit_matrix_enabled"[^>]*checked=/', $html);
+        $this->assertDoesNotMatchRegularExpression(
+            '/name="user_history_edit_matrix\[[^\]]+\]\[[^\]]+\]"[^>]*checked=/',
+            $html
+        );
+        $this->assertFalse(get_option(User_History_Edit_Matrix::OPTION_MATRIX, false));
+    }
+
+    public function test_unsaved_matrix_starts_unchecked_and_a_saved_matrix_is_kept(): void
+    {
+        $administrator = self::factory()->user->create(['role' => 'administrator']);
+        $subscriber = self::factory()->user->create(
+            [
+                'role'       => 'subscriber',
+                'user_email' => 'matrix.unchecked@example.com',
+            ]
+        );
+        $this->pinNicename($subscriber, 'matrix-unchecked-subscriber');
+        wp_set_current_user($administrator);
+
+        $this->assertFalse($this->matrix->is_enabled());
+        $this->assertFalse($this->matrix->pair_is_checked('administrator', 'subscriber'));
+        $this->assertFalse($this->matrix->pair_is_checked('subscriber', 'administrator'));
+        $this->assertFalse(get_option(User_History_Edit_Matrix::OPTION_MATRIX, false));
+        $this->assertTrue(current_user_can('edit_user', $subscriber));
+        $this->assertTrue($this->matrix->user_may_edit($administrator, $subscriber));
+
+        update_option(User_History_Edit_Matrix::OPTION_ENABLED, '1');
+        $this->assertTrue($this->matrix->is_enabled());
+        $this->assertFalse($this->matrix->denies($administrator, $subscriber));
+        $this->assertTrue(current_user_can('edit_user', $subscriber));
+        $this->assertFalse($this->matrix->pair_is_checked('administrator', 'subscriber'));
+        $this->assertFalse(get_option(User_History_Edit_Matrix::OPTION_MATRIX, false));
+
+        $stored = [
+            'administrator' => ['subscriber'],
+            'editor'        => [],
+            'author'        => [],
+            'contributor'   => [],
+            'subscriber'    => [],
+        ];
+        update_option(User_History_Edit_Matrix::OPTION_MATRIX, $stored);
+        $this->assertTrue($this->matrix->pair_is_checked('administrator', 'subscriber'));
+        $this->assertFalse($this->matrix->pair_is_checked('administrator', 'editor'));
+
+        add_role('matrix_new', 'Matrix New', ['read' => true]);
+        $this->assertTrue($this->matrix->pair_is_checked('matrix_new', 'subscriber'));
+        $this->assertFalse($this->matrix->pair_is_checked('administrator', 'matrix_new'));
+        $this->assertSame($stored, get_option(User_History_Edit_Matrix::OPTION_MATRIX, false));
+        $new_user = self::factory()->user->create(['role' => 'matrix_new']);
+        $this->assertFalse($this->matrix->denies($administrator, $new_user));
+        $this->assertTrue(current_user_can('edit_user', $new_user));
+
+        if (!function_exists('settings_fields')) {
+            require_once ABSPATH . 'wp-admin/includes/template.php';
+        }
+        $this->matrix->register_settings();
+        ob_start();
+        $this->matrix->render_page();
+        $saved_html = ob_get_clean();
+
+        $this->assertMatchesRegularExpression(
+            '/name="user_history_edit_matrix\[administrator\]\[subscriber\]"[^>]*checked=/',
+            $saved_html
+        );
+        $this->assertDoesNotMatchRegularExpression(
+            '/name="user_history_edit_matrix\[administrator\]\[editor\]"[^>]*checked=/',
+            $saved_html
+        );
+        $this->assertSame($stored, get_option(User_History_Edit_Matrix::OPTION_MATRIX, false));
+        $this->assertTrue(current_user_can('edit_user', $subscriber));
+        $this->assertTrue(current_user_can('edit_user', $administrator));
+
+        $editor = self::factory()->user->create(['role' => 'editor']);
+        $this->assertFalse(current_user_can('edit_user', $editor));
+
+        $empty = [
+            'administrator' => [],
+            'editor'        => [],
+            'author'        => [],
+            'contributor'   => [],
+            'subscriber'    => [],
+        ];
+        update_option(User_History_Edit_Matrix::OPTION_MATRIX, $empty);
+        $this->assertFalse(current_user_can('edit_user', $subscriber));
+        $this->assertTrue(current_user_can('edit_user', $administrator));
+
+        wp_set_current_user($subscriber);
+        $this->assertFalse($this->matrix->denies($subscriber, $subscriber));
+        $this->assertTrue($this->canChangeNicename($subscriber));
+        $_POST['user_nicename'] = 'subscriber-own-nicename';
+        $errors = new WP_Error();
+        $this->plugin->validate_nicename_submission($errors, true, get_userdata($subscriber));
+        $this->assertEmpty($errors->get_error_codes());
+        $this->plugin->save_nicename_field($subscriber);
+        $this->assertSame('subscriber-own-nicename', get_userdata($subscriber)->user_nicename);
     }
 
     /**

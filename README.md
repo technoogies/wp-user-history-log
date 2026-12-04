@@ -17,6 +17,7 @@ A WordPress plugin that records account history and helps admins manage users: c
 - **Clear History** - Operators with the dedicated `manage_user_history` capability can clear a user's history log
 - **User History Settings** - A User History admin menu (after Users) with retention, IP collection, and Clear All Logs
 - **Lock Accounts** - Lock a user to sign them out and block logins; migrate existing Lock User Account flags once
+- **Login lockout** - Optional. After a chosen number of failed logins for an existing account, within a chosen number of minutes, that account is locked. Off until an admin turns it on, so an update does not change sign-in
 - **Login and session monitoring** - Optional login/logout/failed-login history (off by default) and a Sessions tab with Log Out Everywhere
 - **Application passwords** - On that Sessions tab, people who can edit users can list and revoke WordPress application passwords. This does not create a password or change the account password. There is no on/off switch
 - **Dashboard Access** - Optional `/wp-admin` restriction (off by default). Enabling it requires `manage_user_history` and `manage_options`
@@ -28,7 +29,7 @@ A WordPress plugin that records account history and helps admins manage users: c
 - **Last login** - A Last login column on Users. It stores the time of a successful login even when login recording is off
 - **Duplicate users** - A read-only User History screen that lists accounts on this site sharing an email or username
 - **User CSV** - Download that same user list, including last login. Requires `manage_user_history` and `list_users`. The file does not lock or change anyone
-- **Who can edit whom** - Optional role matrix under User History. Off until an admin turns it on. Unchecking a box stops a role that can already edit users from editing that role. It does not grant edit access. Your own profile, including nicename under Nickname, stays editable
+- **Who can edit whom** - Optional role matrix under User History. Off until an admin turns it on. Until the matrix is saved, every box starts unchecked. A matrix you already saved is left as it is. Unchecking a box stops a role that can already edit users from editing that role. It does not grant edit access. Your own profile, including nicename under Nickname, stays editable. On multisite, a super admin can still edit every user
 - **Password policy** - Optional required password reset and password age under User History. Both stay off until an admin turns them on, so an update does not change sign-in. No password is stored and no email is sent
 - **GitHub Release updates** - The Plugins screen shows updates from this repo’s public GitHub Releases (no WordPress.org listing and no GitHub token)
 - **Privacy Export** - WordPress personal-data export includes decrypted account history, plus any staff note, tags, and last login. Erasure removes the note, tags, and last-login stamp. The audit trail stays unless an operator explicitly allows removal
@@ -225,7 +226,9 @@ Click "Change" next to the username field to reveal an inline form for changing 
 
 On a user edit page, use **Lock Account**. That user is signed out immediately and cannot sign in until unlocked. You cannot lock yourself or a multisite super administrator. Lock and unlock require `edit_users` and `edit_user` on that account.
 
-**Users** shows a Locked badge, Lock / Unlock row actions, bulk actions, and a Locked view. **User History → Lock Accounts** holds the custom login message and a short list of locked users.
+**Users** shows a Locked badge, Lock / Unlock row actions, bulk actions, and a Locked view. **User History → Lock Accounts** holds the custom login message, login lockout, and a short list of locked users.
+
+**Login lockout** on that page stays off until you check it. Saving it needs `manage_user_history` and `manage_options`. The default is 5 failed logins within 15 minutes. Only an existing account is counted. Unknown usernames are ignored, and the password is not stored. Record logins can stay off. Reaching the limit locks that account the same way as **Lock Account**: they are signed out, and they stay locked until someone unlocks them. A correct password that is refused because a password reset is required does not count. This can lock an administrator. Another administrator can unlock them on Users. WP-CLI still works for a locked account. A multisite super admin is not locked.
 
 Accounts already locked by the Lock User Account plugin (`baba_user_locked = yes`) are copied once on activation or upgrade. WP-CLI can still act as a locked user so they can be unlocked from the command line.
 
@@ -283,6 +286,8 @@ New accounts get a nicename from the display name, or from first and last name o
 
 **User History → Who Can Edit Whom** is off until you turn it on. WordPress keeps deciding who can edit users until then. Saving a change needs `manage_user_history` and `manage_options`.
 
+Until you save this screen, every box starts unchecked. Check the pairs you still want to allow before you turn the matrix on and save. Saving with the switch on applies the boxes you leave unchecked. Opening the page does not change a matrix you already saved. A role added after that save keeps WordPress rules until you save again.
+
 Each row is the role doing the editing. Each column is the role on the account being edited. A checked box does not give that role edit access. After you turn the matrix on, an unchecked box stops that row from editing, deleting, or changing the role of accounts with that column role. On **Users**, Edit and Delete disappear for those accounts. Opening that profile directly is refused.
 
 You can still edit your own profile. Nicename stays under Nickname. You can edit your own nicename. Changing someone else's nicename still requires permission to edit that account. On a multisite network, a super admin can still edit every user.
@@ -298,6 +303,11 @@ You can still edit your own profile. Nicename stays under Nickname. You can edit
 Application passwords on Sessions stay listed. They cannot be used while a reset is required, and they are not deleted. WP-CLI is not blocked. A personal-data export includes the password date and whether a reset is required. Erasing personal data does not clear those, and it does not remove account history.
 
 ## Changelog
+
+### 1.17.0
+- Added optional login lockout on User History → Lock Accounts. It stays off until an admin turns it on, so an update does not change sign-in
+- After the chosen number of failed logins for an existing account, within the chosen minutes, that account is locked and signed out. Unknown usernames are ignored. No password is stored. A multisite super admin is not locked
+- Who Can Edit Whom now starts with every box unchecked until the matrix is saved. A matrix an admin already saved is left as it is. The matrix stays off until an admin turns it on. Your own profile, including nicename under Nickname, stays editable. On multisite, a super admin can still edit every user
 
 ### 1.16.0
 - Added User History → Password Policy. Required password resets and password age both stay off until an admin turns them on

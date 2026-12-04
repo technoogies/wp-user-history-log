@@ -171,6 +171,46 @@ class User_History_Lock {
             return true;
         }
 
+        $this->apply_lock($user_id, get_current_user_id(), __('Locked', 'user-history'));
+
+        return true;
+    }
+
+    /**
+     * Lock an account after repeated failed logins. There is no logged-in operator.
+     *
+     * Refuses a missing user and a multisite super admin. An account that is
+     * already locked is left as it is, without a second history row.
+     *
+     * @param int $user_id User ID.
+     * @return true|WP_Error
+     */
+    public function lock_user_for_failed_logins($user_id) {
+        $user_id = (int) $user_id;
+        $user = get_userdata($user_id);
+        if (!$user) {
+            return new WP_Error('invalid_user', __('Invalid user.', 'user-history'));
+        }
+
+        if (is_multisite() && is_super_admin($user_id)) {
+            return new WP_Error('super_admin_lock', __('Super admins cannot be locked.', 'user-history'));
+        }
+
+        if ($this->is_user_locked($user_id)) {
+            return true;
+        }
+
+        $this->apply_lock($user_id, 0, __('Locked after failed logins', 'user-history'));
+
+        return true;
+    }
+
+    /**
+     * @param int    $user_id    User ID.
+     * @param int    $changed_by Operator ID, or 0 when the lock is automatic.
+     * @param string $new_value  History text.
+     */
+    private function apply_lock($user_id, $changed_by, $new_value) {
         update_user_meta($user_id, self::META_KEY, '1');
 
         if (class_exists('WP_Session_Tokens')) {
@@ -179,17 +219,15 @@ class User_History_Lock {
 
         $this->plugin->record_change(
             $user_id,
-            get_current_user_id(),
+            (int) $changed_by,
             'account_locked',
             __('Account Locked', 'user-history'),
             '',
-            __('Locked', 'user-history'),
+            $new_value,
             'lock'
         );
 
         do_action('user_history_user_locked', $user_id);
-
-        return true;
     }
 
     /**
@@ -647,6 +685,11 @@ class User_History_Lock {
                             </p>
                         </td>
                     </tr>
+                    <?php
+                    if (class_exists('User_History_Login_Lockout')) {
+                        User_History_Login_Lockout::get_instance($this->plugin)->render_settings_fields();
+                    }
+                    ?>
                 </table>
                 <?php submit_button(); ?>
             </form>

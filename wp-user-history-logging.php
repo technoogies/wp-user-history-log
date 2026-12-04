@@ -4,7 +4,7 @@
  * Plugin Name: WP User History Log
  * Plugin URI: https://github.com/technoogies/wp-user-history-log
  * Description: Tracks changes made to user accounts (name, email, username, nicename, etc.) Adds NiceName edit field and displays a history log on the user edit page.
- * Version: 1.16.0
+ * Version: 1.17.0
  * Author: Technoogies / gpt 5.1 codex | from WPZOOM user-history
  * Author URI: https://technoogies.com
  * License: GPL v2 or later
@@ -267,6 +267,7 @@ class User_History {
         $this->load_settings();
         $this->boot_lock_feature();
         $this->boot_login_tracker();
+        $this->boot_login_lockout();
         $this->boot_application_passwords();
         $this->boot_dashboard_access();
         $this->boot_username_restrictions();
@@ -2267,6 +2268,11 @@ class User_History {
         User_History_Login_Tracker::get_instance($this);
     }
 
+    private function boot_login_lockout() {
+        require_once USER_HISTORY_PLUGIN_DIR . 'includes/class-login-lockout.php';
+        User_History_Login_Lockout::get_instance($this);
+    }
+
     private function boot_application_passwords() {
         require_once USER_HISTORY_PLUGIN_DIR . 'includes/class-application-passwords.php';
         User_History_Application_Passwords::get_instance($this);
@@ -3449,6 +3455,7 @@ class User_History {
 require_once USER_HISTORY_PLUGIN_DIR . 'includes/class-settings.php';
 require_once USER_HISTORY_PLUGIN_DIR . 'includes/class-lock.php';
 require_once USER_HISTORY_PLUGIN_DIR . 'includes/class-login-tracker.php';
+require_once USER_HISTORY_PLUGIN_DIR . 'includes/class-login-lockout.php';
 require_once USER_HISTORY_PLUGIN_DIR . 'includes/class-application-passwords.php';
 require_once USER_HISTORY_PLUGIN_DIR . 'includes/class-dashboard-access.php';
 require_once USER_HISTORY_PLUGIN_DIR . 'includes/class-username-restrictions.php';

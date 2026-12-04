@@ -3,11 +3,14 @@
 /**
  * Optional "who can edit whom" matrix.
  *
- * Off until an administrator turns it on, and an empty save keeps WordPress's
- * rules. A checked box does not grant edit_users. An unchecked box blocks
- * edit, delete, promote, and remove for that role pair. A user can always
- * edit their own profile, so nicename self-edits stay available. On multisite,
- * a super admin can still edit every user.
+ * Off until an administrator turns it on. Until the matrix has been saved,
+ * every box starts unchecked and WordPress still decides who can edit users.
+ * Saving with the switch on applies the boxes left unchecked. A checked box
+ * does not grant edit_users. An unchecked box blocks edit, delete, promote,
+ * and remove for that role pair. A matrix an admin already saved is not
+ * rewritten until they save again. A user can always edit their own profile,
+ * so nicename self-edits stay available. On multisite, a super admin can
+ * still edit every user.
  */
 
 if (!defined('ABSPATH')) {
@@ -299,17 +302,21 @@ class User_History_Edit_Matrix {
     /**
      * Whether the form should show this pair as allowed.
      *
-     * Nothing saved yet means every box is checked, matching WordPress
-     * (edit_users may edit every role). A role added after the last save stays
-     * checked until an admin saves again.
+     * Nothing saved yet means every box is unchecked. This does not write the
+     * option. A saved actor row is shown from that save. An actor role added
+     * later is shown with every box checked until the screen is saved again.
      *
      * @param string $actor_role
      * @param string $target_role
      * @return bool
      */
     public function pair_is_checked($actor_role, $target_role) {
-        $stored = get_option(self::OPTION_MATRIX, null);
-        if (!is_array($stored) || !array_key_exists($actor_role, $stored)) {
+        $stored = get_option(self::OPTION_MATRIX, false);
+        if (!is_array($stored) || $stored === []) {
+            return false;
+        }
+
+        if (!array_key_exists($actor_role, $stored)) {
             return true;
         }
 
@@ -321,6 +328,7 @@ class User_History_Edit_Matrix {
      */
     public function render_section() {
         echo '<p>' . esc_html__('Leave this off to keep WordPress rules as they are. Turn it on only when you want to limit accounts that can already edit users.', 'user-history') . '</p>';
+        echo '<p>' . esc_html__('Until you save this screen, every box starts unchecked. Check the pairs you want to allow, then turn the matrix on and save. Saving with the switch on applies the boxes you leave unchecked. This page does not change a matrix you already saved until you click Save.', 'user-history') . '</p>';
         echo '<p>' . esc_html__('A checked box does not give a role the ability to edit users. An unchecked box removes editing, deletion, and role changes that WordPress would otherwise allow for accounts with that column role.', 'user-history') . '</p>';
         echo '<p>' . esc_html__('You can still edit your own profile. Nicename stays under Nickname. You can edit your own nicename. Changing someone else\'s nicename still requires permission to edit that account.', 'user-history') . '</p>';
         if (is_multisite()) {

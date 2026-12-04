@@ -372,6 +372,8 @@ final class PluginSourceSecurityTest extends TestCase
         $this->assertStringNotContainsString('wp_ajax_', $matrix);
         $this->assertStringNotContainsString('user_history_retention_days', $matrix);
         $this->assertStringContainsString('Nicename stays under Nickname', $matrix);
+        $this->assertStringContainsString('every box starts unchecked', $matrix);
+        $this->assertStringNotContainsString('every box is checked', $matrix);
 
         $this->assertStringContainsString('boot_edit_matrix', $this->source);
         $this->assertStringContainsString('class-edit-matrix.php', $this->source);
@@ -488,6 +490,53 @@ final class PluginSourceSecurityTest extends TestCase
         $this->assertStringContainsString("delete_option('user_history_password_reset_message')", $uninstall);
         $this->assertStringContainsString("delete_metadata('user', 0, 'user_history_force_password_reset', '', true)", $uninstall);
         $this->assertStringContainsString("delete_metadata('user', 0, 'user_history_password_changed_at', '', true)", $uninstall);
+    }
+
+    public function test_login_lockout_stays_off_and_does_not_store_passwords(): void
+    {
+        $lockout = file_get_contents(dirname(__DIR__, 2) . '/includes/class-login-lockout.php');
+        $this->assertNotFalse($lockout);
+
+        $this->assertStringContainsString("if (!defined('ABSPATH'))", $lockout);
+        $this->assertStringContainsString("OPTION_ENABLED = 'user_history_login_lockout_enabled'", $lockout);
+        $this->assertStringContainsString("get_option(self::OPTION_ENABLED, '0')", $lockout);
+        $this->assertStringContainsString('lock_user_for_failed_logins', $lockout);
+        $this->assertStringContainsString('is_super_admin', $lockout);
+        $this->assertStringContainsString('password_reset_required', $lockout);
+        $this->assertStringContainsString('current_operator_can_save', $lockout);
+        $this->assertStringContainsString("current_user_can('manage_options')", $lockout);
+        $this->assertStringContainsString('User_History::CLEAR_HISTORY_CAPABILITY', $lockout);
+        $this->assertStringNotContainsString('wp_ajax_', $lockout);
+        $this->assertStringNotContainsString('wp_ajax_nopriv_', $lockout);
+        $this->assertStringNotContainsString('wp_mail(', $lockout);
+        $this->assertStringNotContainsString('wp_hash_password', $lockout);
+        $this->assertStringNotContainsString('wp_generate_password', $lockout);
+        $this->assertStringNotContainsString('wp_set_password(', $lockout);
+        $this->assertStringNotContainsString('user_pass', $lockout);
+        $this->assertStringNotContainsString('user_history_retention_days', $lockout);
+        $this->assertStringNotContainsString('TRUNCATE', $lockout);
+        $this->assertStringNotContainsString('ipinfo.io', $lockout);
+        $this->assertStringNotContainsString('innerHTML', $lockout);
+        $this->assertStringNotContainsString('add_role(', $lockout);
+        $this->assertStringNotContainsString('add_cap(', $lockout);
+        $this->assertStringNotContainsString('HTTP_X_FORWARDED_FOR', $lockout);
+        $this->assertStringNotContainsString('HTTP_CF_CONNECTING_IP', $lockout);
+
+        $this->assertStringContainsString('boot_login_lockout', $this->source);
+        $this->assertStringContainsString('class-login-lockout.php', $this->source);
+
+        $lock = file_get_contents(dirname(__DIR__, 2) . '/includes/class-lock.php');
+        $this->assertNotFalse($lock);
+        $this->assertStringContainsString('function lock_user_for_failed_logins(', $lock);
+        $this->assertStringContainsString('current_operator_can_lock_user', $lock);
+        $this->assertStringContainsString("defined('WP_CLI') && WP_CLI", $lock);
+
+        $uninstall = file_get_contents(dirname(__DIR__, 2) . '/uninstall.php');
+        $this->assertNotFalse($uninstall);
+        $this->assertStringContainsString("delete_option('user_history_login_lockout_enabled')", $uninstall);
+        $this->assertStringContainsString("delete_option('user_history_login_lockout_attempts')", $uninstall);
+        $this->assertStringContainsString("delete_option('user_history_login_lockout_minutes')", $uninstall);
+        $this->assertStringContainsString("delete_metadata('user', 0, 'user_history_login_failures', '', true)", $uninstall);
     }
 
     public function test_nicename_policy_uses_capabilities_instead_of_role_slugs(): void

@@ -178,6 +178,17 @@ class User_History_Settings {
             [$registrations, 'render_page'],
             8
         );
+
+        require_once USER_HISTORY_PLUGIN_DIR . 'includes/class-emails.php';
+        add_submenu_page(
+            self::MENU_SLUG,
+            __('Emails', 'user-history'),
+            __('Emails', 'user-history'),
+            $capability,
+            User_History_Emails::MENU_SLUG,
+            [User_History_Emails::get_instance(), 'render_settings_page'],
+            9
+        );
     }
 
     /**

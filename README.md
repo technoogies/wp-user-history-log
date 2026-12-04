@@ -33,6 +33,7 @@ A WordPress plugin that records account history and helps admins manage users: c
 - **Who can edit whom** - Optional role matrix under User History. Off until an admin turns it on. Until the matrix is saved, every box starts unchecked. A matrix you already saved is left as it is. Unchecking a box stops a role that can already edit users from editing that role. It does not grant edit access. Your own profile, including nicename under Nickname, stays editable. On multisite, a super admin can still edit every user
 - **Password policy** - Optional required password reset and password age under User History. Both stay off until an admin turns them on, so an update does not change sign-in. No password is stored and no email is sent
 - **Registration approval** - Optional queue for new signups under User History. Off until an admin turns it on, so registration does not change on update. Public signups wait and cannot sign in until approved. Users → Add New is not held. This screen does not send email
+- **Welcome and role-change emails** - Optional mail under User History → Emails. Both stay off until an admin turns them on. A person who is still waiting is not emailed. Approving them does not send the welcome email. No password is included
 - **GitHub Release updates** - The Plugins screen shows updates from this repo’s public GitHub Releases (no WordPress.org listing and no GitHub token)
 - **Privacy Export** - WordPress personal-data export includes decrypted account history, plus any staff note, tags, and last login. Erasure removes the note, tags, and last-login stamp. The audit trail stays unless an operator explicitly allows removal
 - **Multisite Compatible** - Works with WordPress multisite installations
@@ -314,9 +315,22 @@ Check **Hold new registrations for approval** and save. You need `manage_user_hi
 
 This page does not send a welcome email or a role-change email. WordPress's usual new-account email is held for people in the queue, so they are not emailed while they wait. After you approve someone, they use **Lost your password** if they still need a password. **Deny** deletes that new account. It does not delete anyone who is not waiting. Accounts that already existed are not added to the list.
 
+### Welcome and role-change emails
+
+**User History → Emails** stays off until you turn a message on. Installing this version does not send either one.
+
+You need `manage_user_history` and `manage_options` to turn one on. The welcome email goes to a new account that is not waiting for approval. **Users → Add New** can receive it. A public signup that is still waiting does not, and **Approve** on Registrations does not send it. It does not replace the new-account email WordPress already sends, and it never includes a password.
+
+The role-change email goes to that person when a role they already had changes, including a second role added beside the first. The first role on a new account does not send it. Someone who is still waiting is not emailed. WP-CLI does not send either message. Saving the page does not send a message by itself. The subject and message can use the placeholders shown on the page. Leave them as shown to use that text.
+
 If you turn the switch off again, new signups work as before. Anyone still waiting stays waiting until you approve or deny them. Who Can Edit Whom still applies when that matrix is on. A personal-data export includes the waiting flag only while they are waiting. Erasing personal data does not approve them, and it does not remove account history.
 
 ## Changelog
+
+### 1.20.0
+- Added User History → Emails. Welcome and role-change emails stay off until an admin turns them on
+- A person who is still waiting for approval is not emailed. Approving them does not send the welcome email. No password is included
+- The first role on a new account does not send the role-change email. WP-CLI does not send either message
 
 ### 1.19.0
 - Added User History → Registrations. It stays off until an admin turns it on, so an update does not change registration or sign-in

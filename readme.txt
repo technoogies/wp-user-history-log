@@ -4,7 +4,7 @@ Tags: user history, user log, audit log, change username, user tracking
 Requires at least: 6.0
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.19.0
+Stable tag: 1.20.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -40,6 +40,7 @@ User History tracks all changes made to user profiles and displays a complete hi
 * **Who can edit whom** - Optional role matrix under User History. Off until an admin turns it on. Until the matrix is saved, every box starts unchecked. A matrix you already saved is left as it is. Unchecking a box stops a role that can already edit users from editing that role. It does not grant edit access. Your own profile, including nicename under Nickname, stays editable. On multisite, a super admin can still edit every user
 * **Password policy** - Optional required password reset and password age. Both stay off until an admin turns them on, so an update does not change sign-in. No password is stored and no email is sent
 * **Registration approval** - Optional queue for new signups. Off until an admin turns it on, so registration does not change on update. Public signups wait and cannot sign in until approved. Users → Add New is not held. This screen does not send email
+* **Welcome and role-change emails** - Optional mail on User History → Emails. Both stay off until an admin turns them on. A person who is still waiting is not emailed. Approving them does not send the welcome email. No password is included
 * **GitHub updates** - Plugins screen shows updates from this repo's public GitHub Releases
 * **Privacy Export** - WordPress personal-data export includes account history, plus any staff note, tags, and last login. Erasure removes the note, tags, and last-login stamp. The audit trail stays unless explicitly allowed
 * **Multisite Compatible** - Works with WordPress multisite installations
@@ -210,7 +211,15 @@ Open Users → Edit user, or your own profile, and check Turn off Gravatar and p
 
 Open User History → Registrations. The box is unchecked, and registration works the way it does today. Check Hold new registrations for approval and save when new people should wait. You need manage_user_history and manage_options to turn it on.
 
-Someone who uses the public registration form, or activates a multisite signup, is listed on that page and cannot sign in until you approve them. Users → Add New still creates an account that can sign in. This page does not send a welcome email or a role-change email. WordPress's new-account email is held for people who land in the queue. After you approve someone, they use Lost your password if they still need a password. Deny deletes that new account only. People who already had accounts are not added to the list. If you turn the switch off later, new signups work as before, and anyone still waiting stays waiting until you approve or deny them.
+Someone who uses the public registration form, or activates a multisite signup, is listed on that page and cannot sign in until you approve them. Users → Add New still creates an account that can sign in. This page does not send a welcome email or a role-change email. WordPress's new-account email is held for people who land in the queue. After you approve someone, they use Lost your password if they still need a password. Deny deletes that new account only. People who already had accounts are not added to the list. If you turn the switch off later, new signups work as before, and anyone still waiting stays waiting until you approve or deny them. Welcome and role-change emails live on User History → Emails. Those switches stay off until you turn them on, and they still do not email someone who is waiting. Approving a person here does not send the welcome email.
+
+= How do I send a welcome or role-change email? =
+
+Open User History → Emails. Both boxes are unchecked, and nothing new is sent. Check the one you want and save. You need manage_user_history and manage_options to turn one on.
+
+The welcome email goes to a new account that is not waiting for approval. Users → Add New can receive it. A public signup that is still waiting does not. Approving that person on Registrations does not send it either. It does not replace the new-account email WordPress already sends, and it does not include a password.
+
+The role-change email goes to that person when a role they already had changes, including a second role. The first role on a new account does not send it. Someone who is still waiting is not emailed. WP-CLI does not send either message. Saving the page does not send a message by itself.
 
 = How do I restrict registration usernames? =
 
@@ -223,6 +232,11 @@ Open User History → Username Restrictions and turn the feature on. It stays of
 3. Search results showing users found by previous email/username
 
 == Changelog ==
+
+= 1.20.0 =
+* Added User History → Emails. Welcome and role-change emails stay off until an admin turns them on
+* A person who is still waiting for approval is not emailed. Approving them does not send the welcome email. No password is included
+* The first role on a new account does not send the role-change email. WP-CLI does not send either message
 
 = 1.19.0 =
 * Added User History → Registrations. It stays off until an admin turns it on, so an update does not change registration or sign-in
@@ -391,6 +405,9 @@ Open User History → Username Restrictions and turn the feature on. It stays of
 * Account History display on user edit page
 
 == Upgrade Notice ==
+
+= 1.20.0 =
+User History → Emails is off until you turn a message on. An update does not send welcome or role-change email. Registrations still does not email someone who is waiting, and Approve still does not send the welcome email.
 
 = 1.19.0 =
 User History → Registrations is off until you turn it on. Registration and sign-in do not change on update. The page does not send welcome or role-change email.

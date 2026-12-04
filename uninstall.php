@@ -81,6 +81,12 @@ function user_history_uninstall_current_site() {
     delete_option('user_history_password_age_started_at');
     delete_option('user_history_password_reset_message');
     delete_option('user_history_registration_approval_enabled');
+    delete_option('user_history_welcome_email_enabled');
+    delete_option('user_history_welcome_email_subject');
+    delete_option('user_history_welcome_email_body');
+    delete_option('user_history_role_email_enabled');
+    delete_option('user_history_role_email_subject');
+    delete_option('user_history_role_email_body');
 
     if (function_exists('delete_metadata')) {
         delete_metadata('user', 0, 'user_history_locked', '', true);

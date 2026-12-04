@@ -80,6 +80,7 @@ function user_history_uninstall_current_site() {
     delete_option('user_history_password_max_age_days');
     delete_option('user_history_password_age_started_at');
     delete_option('user_history_password_reset_message');
+    delete_option('user_history_registration_approval_enabled');
 
     if (function_exists('delete_metadata')) {
         delete_metadata('user', 0, 'user_history_locked', '', true);
@@ -90,6 +91,8 @@ function user_history_uninstall_current_site() {
         delete_metadata('user', 0, 'user_history_last_login', '', true);
         delete_metadata('user', 0, 'user_history_force_password_reset', '', true);
         delete_metadata('user', 0, 'user_history_password_changed_at', '', true);
+        delete_metadata('user', 0, 'user_history_registration_status', '', true);
+        delete_metadata('user', 0, 'user_history_registration_requested_at', '', true);
     }
 }
 

@@ -210,6 +210,8 @@ final class RegistrationApprovalTest extends WP_UnitTestCase
         $editor_user->add_cap('list_users');
         $editor_user->add_cap('edit_users');
         $editor_user->add_cap(User_History::CLEAR_HISTORY_CAPABILITY);
+        // wp_set_current_user() keeps the existing object when the ID is unchanged.
+        wp_set_current_user(0);
         wp_set_current_user($editor);
         $editor_approved = $this->approval->approve_user($waiting);
         $this->assertTrue($editor_approved);

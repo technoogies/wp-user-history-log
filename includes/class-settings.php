@@ -133,6 +133,17 @@ class User_History_Settings {
             [User_History_User_Directory::get_instance(), 'render_page'],
             4
         );
+
+        require_once USER_HISTORY_PLUGIN_DIR . 'includes/class-edit-matrix.php';
+        add_submenu_page(
+            self::MENU_SLUG,
+            __('Who Can Edit Whom', 'user-history'),
+            __('Who Can Edit Whom', 'user-history'),
+            $capability,
+            User_History_Edit_Matrix::MENU_SLUG,
+            [User_History_Edit_Matrix::get_instance(), 'render_page'],
+            5
+        );
     }
 
     /**

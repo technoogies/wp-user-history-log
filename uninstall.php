@@ -71,6 +71,8 @@ function user_history_uninstall_current_site() {
     delete_option('user_history_activity_log_enabled');
     delete_option('user_history_activity_log_events');
     delete_option('user_history_delete_data_on_uninstall');
+    delete_option('user_history_edit_matrix_enabled');
+    delete_option('user_history_edit_matrix');
 
     if (function_exists('delete_metadata')) {
         delete_metadata('user', 0, 'user_history_locked', '', true);

@@ -4,7 +4,7 @@ Tags: user history, user log, audit log, change username, user tracking
 Requires at least: 6.0
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.13.0
+Stable tag: 1.14.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -34,6 +34,7 @@ User History tracks all changes made to user profiles and displays a complete hi
 * **Last login** - A Last login column on Users. It stores the time of a successful login even when login recording is off
 * **Duplicate users** - A read-only User History screen that lists accounts on this site sharing an email or username
 * **User CSV** - Download that same user list, including last login. Requires manage_user_history and list_users. The file does not lock or change anyone
+* **Who can edit whom** - Optional role matrix under User History. Off until an admin turns it on. Unchecking a box stops a role that can already edit users from editing that role. It does not grant edit access. Your own profile, including nicename under Nickname, stays editable
 * **GitHub updates** - Plugins screen shows updates from this repo's public GitHub Releases
 * **Privacy Export** - WordPress personal-data export includes account history, plus any staff note, tags, and last login. Erasure removes the note, tags, and last-login stamp. The audit trail stays unless explicitly allowed
 * **Multisite Compatible** - Works with WordPress multisite installations
@@ -138,6 +139,14 @@ Turn on Record logins under User History → Settings. It stays off until you do
 
 Open User History → Dashboard Access and turn on Restrict Dashboard Access. This stays off until you do. Enabling it requires manage_user_history and manage_options. A subscriber is redirected; administrators are not. Allow profile keeps profile.php reachable. AJAX stays unlocked unless you check that box. Remove Dashboard Access settings are imported once if present; the switch is not turned on automatically.
 
+= How do I choose who can edit whom? =
+
+Open User History → Who Can Edit Whom. The matrix stays off until you turn it on, so WordPress keeps deciding who can edit users. Saving a change needs manage_user_history and manage_options.
+
+Each row is the role doing the editing. Each column is the role on the account being edited. A checked box does not give anyone edit access. An unchecked box, after you turn the matrix on, stops that row from editing, deleting, or changing the role of accounts with that column role. Users then hides Edit and Delete for those accounts. Opening the profile directly is refused.
+
+You can still edit your own profile. Nicename stays under Nickname. You can edit your own nicename. Changing someone else's nicename still requires permission to edit that account. On a multisite network, a super admin can still edit every user.
+
 = How are nicenames set for new users? =
 
 For new accounts, the plugin slugs the nicename from the display name, or from first and last name on Users → Add New. It is never the same as the username. If that slug is already used, a suffix such as -2 is added. Saving the rest of a profile does not rewrite an existing nicename. Nicename stays under Nickname. You can edit your own. Changing someone else's still requires permission to edit that account.
@@ -181,6 +190,11 @@ Open User History → Username Restrictions and turn the feature on. It stays of
 3. Search results showing users found by previous email/username
 
 == Changelog ==
+
+= 1.14.0 =
+* Added User History → Who Can Edit Whom, a role matrix that stays off until an admin turns it on
+* Unchecking a box stops a role that can already edit users from editing, deleting, or changing the role of that other role. Checked boxes do not grant edit access
+* Your own profile stays editable. Nicename stays under Nickname. On multisite, a super admin can still edit every user
 
 = 1.13.0 =
 * Added a Last login column on Users. A successful login saves the time even when login recording is off
@@ -319,6 +333,9 @@ Open User History → Username Restrictions and turn the feature on. It stays of
 * Account History display on user edit page
 
 == Upgrade Notice ==
+
+= 1.14.0 =
+User History has an optional Who Can Edit Whom matrix. It stays off, so who can edit users does not change until you turn it on and uncheck a box. Your own profile and nicename are unchanged.
 
 = 1.13.0 =
 Users shows a Last login column. User History → Duplicates lists shared emails and usernames and can download a user CSV. Nothing is locked or changed.

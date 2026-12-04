@@ -338,6 +338,42 @@ final class PluginSourceSecurityTest extends TestCase
         $this->assertStringContainsString("delete_metadata('user', 0, 'user_history_last_login', '', true)", $uninstall);
     }
 
+    public function test_inactive_user_report_is_read_only_and_does_not_change_login(): void
+    {
+        $report = file_get_contents(dirname(__DIR__, 2) . '/includes/class-inactive-users.php');
+        $this->assertNotFalse($report);
+
+        $this->assertStringContainsString("if (!defined('ABSPATH'))", $report);
+        $this->assertStringContainsString("MENU_SLUG = 'user-history-inactive'", $report);
+        $this->assertStringContainsString('function query_site_users(', $this->userDirectorySource());
+        $this->assertStringContainsString('query_site_users()', $report);
+        $this->assertStringContainsString('current_operator_can_view', $report);
+        $this->assertStringContainsString('User_History::CLEAR_HISTORY_CAPABILITY', $report);
+        $this->assertStringContainsString("current_user_can('list_users')", $report);
+        $this->assertStringContainsString('There is no on/off switch.', $report);
+        $this->assertStringContainsString('This page only looks.', $report);
+        $this->assertStringNotContainsString('add_action(', $report);
+        $this->assertStringNotContainsString('add_filter(', $report);
+        $this->assertStringNotContainsString('update_user_meta(', $report);
+        $this->assertStringNotContainsString('update_option(', $report);
+        $this->assertStringNotContainsString('wp_mail(', $report);
+        $this->assertStringNotContainsString('wp_update_user', $report);
+        $this->assertStringNotContainsString('wp_insert_user', $report);
+        $this->assertStringNotContainsString('wp_delete_user', $report);
+        $this->assertStringNotContainsString('wp_ajax_', $report);
+        $this->assertStringNotContainsString('admin_post_', $report);
+        $this->assertStringNotContainsString('get_users(', $report);
+        $this->assertStringNotContainsString('user_history_locked', $report);
+        $this->assertStringNotContainsString('CREATE TABLE', $report);
+        $this->assertStringNotContainsString('TRUNCATE', $report);
+        $this->assertStringNotContainsString('register_setting(', $report);
+
+        $this->assertStringContainsString('boot_inactive_users', $this->source);
+        $this->assertStringContainsString('class-inactive-users.php', $this->source);
+        $this->assertStringContainsString('User_History_Inactive_Users::MENU_SLUG', $this->settingsSource());
+        $this->assertStringContainsString("'list_users'", $this->settingsSource());
+    }
+
     public function test_uninstall_does_not_wipe_history_by_default(): void
     {
         $uninstall = file_get_contents(dirname(__DIR__, 2) . '/uninstall.php');

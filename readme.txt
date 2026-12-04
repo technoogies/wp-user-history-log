@@ -4,7 +4,7 @@ Tags: user history, user log, audit log, change username, user tracking
 Requires at least: 6.0
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.17.0
+Stable tag: 1.18.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -35,6 +35,7 @@ User History tracks all changes made to user profiles and displays a complete hi
 * **Staff notes and tags** - A private note and comma-separated tags on the user profile, visible only to people who can edit users. Users can filter by a tag. Stored as user meta, with no new table
 * **Last login** - A Last login column on Users. It stores the time of a successful login even when login recording is off
 * **Duplicate users** - A read-only User History screen that lists accounts on this site sharing an email or username
+* **Inactive users** - A read-only User History screen of accounts with no last-login time, or a last login older than the number of days on the page. It does not change sign-in, and there is no on/off switch. Requires manage_user_history and list_users
 * **User CSV** - Download that same user list, including last login. Requires manage_user_history and list_users. The file does not lock or change anyone
 * **Who can edit whom** - Optional role matrix under User History. Off until an admin turns it on. Until the matrix is saved, every box starts unchecked. A matrix you already saved is left as it is. Unchecking a box stops a role that can already edit users from editing that role. It does not grant edit access. Your own profile, including nicename under Nickname, stays editable. On multisite, a super admin can still edit every user
 * **Password policy** - Optional required password reset and password age. Both stay off until an admin turns them on, so an update does not change sign-in. No password is stored and no email is sent
@@ -188,6 +189,10 @@ Open Users. The Last login column shows the time of that person's last successfu
 
 Open User History → Duplicates. The page lists accounts on this site that share an email address or a username. Capital letters are ignored. A blank value is not treated as a match. The page does not change, lock, or disable anyone.
 
+= How do I see inactive users? =
+
+Open User History → Inactive. The page lists accounts on this site that have no last-login time, and accounts whose last login is at least the number of days you type. The number starts at 90 and only changes this list. It is not saved, and there is no on/off switch. Never means there is no stamp yet. Last login is the same time as the Users column, including when login recording is off. You need manage_user_history and list_users. The page does not change sign-in, lock, email, or disable anyone.
+
 = How do I download a CSV of users? =
 
 On User History → Duplicates, click Download users CSV. The file is the same list of users on this site that the page checks, and it includes last login. A blank last login means there is no stamp yet. You need manage_user_history and list_users. Someone who can edit users but does not have manage_user_history does not get the file. The file does not include passwords, staff notes, or sessions, and downloading it does not change any account.
@@ -211,6 +216,11 @@ Open User History → Username Restrictions and turn the feature on. It stays of
 3. Search results showing users found by previous email/username
 
 == Changelog ==
+
+= 1.18.0 =
+* Added User History → Inactive, a read-only list of accounts on this site with no last-login time, or a last login older than the number of days on the page
+* The day count starts at 90 and only changes that list. It is not saved. There is no on/off switch, and sign-in is unchanged
+* You need manage_user_history and list_users. The page does not lock, email, or disable anyone
 
 = 1.17.0 =
 * Added optional login lockout on User History → Lock Accounts. It stays off until an admin turns it on, so an update does not change sign-in
@@ -369,6 +379,9 @@ Open User History → Username Restrictions and turn the feature on. It stays of
 * Account History display on user edit page
 
 == Upgrade Notice ==
+
+= 1.18.0 =
+User History → Inactive lists accounts that have not signed in for the number of days on the page, or that have no last-login time. The page only looks. Sign-in does not change, and there is no on/off switch.
 
 = 1.17.0 =
 Login lockout is off until you turn it on under User History → Lock Accounts. Sign-in does not change on update. Who Can Edit Whom still stays off. A matrix you already saved is left as it is. A matrix you have not saved yet shows every box unchecked.

@@ -28,6 +28,7 @@ A WordPress plugin that records account history and helps admins manage users: c
 - **Staff notes and tags** - A private note and comma-separated tags on the user profile, visible only to people who can edit users. Users can filter by a tag. Stored as user meta, with no new table
 - **Last login** - A Last login column on Users. It stores the time of a successful login even when login recording is off
 - **Duplicate users** - A read-only User History screen that lists accounts on this site sharing an email or username
+- **Inactive users** - A read-only User History screen of accounts with no last-login time, or a last login older than the number of days on the page. It does not change sign-in, and there is no on/off switch. Requires `manage_user_history` and `list_users`
 - **User CSV** - Download that same user list, including last login. Requires `manage_user_history` and `list_users`. The file does not lock or change anyone
 - **Who can edit whom** - Optional role matrix under User History. Off until an admin turns it on. Until the matrix is saved, every box starts unchecked. A matrix you already saved is left as it is. Unchecking a box stops a role that can already edit users from editing that role. It does not grant edit access. Your own profile, including nicename under Nickname, stays editable. On multisite, a super admin can still edit every user
 - **Password policy** - Optional required password reset and password age under User History. Both stay off until an admin turns them on, so an update does not change sign-in. No password is stored and no email is sent
@@ -272,6 +273,8 @@ A personal-data export includes the note and tags. Erasing personal data removes
 
 **User History → Duplicates** lists accounts on this site that share an email address or a username. Capital letters are ignored. A blank value is not a match. The page does not change, lock, or disable anyone.
 
+**User History → Inactive** lists accounts on this site whose last login is at least the number of days on the page, and accounts with no last-login time. The number starts at 90. It only changes that list. It is not saved, and there is no on/off switch. Never means there is no stamp yet. You need `manage_user_history` and `list_users`. The page does not change sign-in, lock, email, or disable anyone.
+
 **Download users CSV** on that page uses the same user list, including last login. A blank last login means there is no stamp yet. The download needs `manage_user_history` and `list_users`. Someone who can edit users but does not have `manage_user_history` does not get the file. The file does not include passwords, staff notes, or sessions.
 
 A personal-data export includes the last-login time. Erasing personal data removes that stamp. Account history is still kept unless erasure is explicitly allowed.
@@ -303,6 +306,11 @@ You can still edit your own profile. Nicename stays under Nickname. You can edit
 Application passwords on Sessions stay listed. They cannot be used while a reset is required, and they are not deleted. WP-CLI is not blocked. A personal-data export includes the password date and whether a reset is required. Erasing personal data does not clear those, and it does not remove account history.
 
 ## Changelog
+
+### 1.18.0
+- Added User History → Inactive, a read-only list of accounts on this site with no last-login time, or a last login older than the number of days on the page
+- The day count starts at 90 and only changes that list. It is not saved. There is no on/off switch, and sign-in is unchanged
+- You need `manage_user_history` and `list_users`. The page does not lock, email, or disable anyone
 
 ### 1.17.0
 - Added optional login lockout on User History → Lock Accounts. It stays off until an admin turns it on, so an update does not change sign-in

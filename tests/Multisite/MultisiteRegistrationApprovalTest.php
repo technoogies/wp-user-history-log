@@ -85,7 +85,7 @@ final class MultisiteRegistrationApprovalTest extends WP_UnitTestCase
         wp_set_current_user($admin);
         $added = (int) self::factory()->user->create(['role' => 'subscriber']);
         add_user_to_blog($site_id, $added, 'subscriber');
-        do_action('wpmu_activate_user', $added);
+        do_action('wpmu_activate_user', $added, '', []);
         $this->assertFalse($this->approval->is_pending($added));
 
         wp_set_current_user(0);
@@ -97,14 +97,16 @@ final class MultisiteRegistrationApprovalTest extends WP_UnitTestCase
 
     public function test_deny_does_not_delete_an_account_that_is_on_another_site(): void
     {
+        $main_id = (int) get_current_blog_id();
         $user_id = (int) self::factory()->user->create(['role' => 'subscriber']);
+        add_user_to_blog($main_id, $user_id, 'subscriber');
         $site_id = (int) self::factory()->blog->create();
         add_user_to_blog($site_id, $user_id, 'subscriber');
         switch_to_blog($site_id);
         User_History::get_instance()->activate();
         update_option(User_History_Registration_Approval::OPTION_ENABLED, '1');
         wp_set_current_user(0);
-        do_action('wpmu_activate_user', $user_id);
+        do_action('wpmu_activate_user', $user_id, '', []);
 
         $admin = (int) self::factory()->user->create(['role' => 'administrator']);
         add_user_to_blog($site_id, $admin, 'administrator');
@@ -119,7 +121,12 @@ final class MultisiteRegistrationApprovalTest extends WP_UnitTestCase
         wp_set_current_user(0);
         $local_only = (int) self::factory()->user->create(['role' => 'subscriber']);
         add_user_to_blog($site_id, $local_only, 'subscriber');
-        do_action('wpmu_activate_user', $local_only);
+        foreach (array_keys((array) get_blogs_of_user($local_only)) as $blog_id) {
+            if ((int) $blog_id !== $site_id) {
+                remove_user_from_blog($local_only, (int) $blog_id);
+            }
+        }
+        do_action('wpmu_activate_user', $local_only, '', []);
         $this->assertTrue($this->approval->is_pending($local_only));
 
         wp_set_current_user($admin);

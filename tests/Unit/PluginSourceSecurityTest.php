@@ -575,6 +575,61 @@ final class PluginSourceSecurityTest extends TestCase
         $this->assertStringContainsString("delete_metadata('user', 0, 'user_history_login_failures', '', true)", $uninstall);
     }
 
+    public function test_registration_approval_stays_off_and_does_not_send_mail(): void
+    {
+        $approval = file_get_contents(dirname(__DIR__, 2) . '/includes/class-registration-approval.php');
+        $this->assertNotFalse($approval);
+
+        $this->assertStringContainsString("if (!defined('ABSPATH'))", $approval);
+        $this->assertStringContainsString("OPTION_ENABLED = 'user_history_registration_approval_enabled'", $approval);
+        $this->assertStringContainsString("get_option(self::OPTION_ENABLED, '0')", $approval);
+        $this->assertStringContainsString("'default'           => '0'", $approval);
+        $this->assertStringContainsString("add_action('register_new_user'", $approval);
+        $this->assertStringContainsString("add_action('wpmu_activate_user'", $approval);
+        $this->assertStringContainsString("add_action('woocommerce_created_customer'", $approval);
+        $this->assertStringContainsString("add_filter('pre_wp_mail'", $approval);
+        $this->assertStringContainsString("add_filter('wpmu_welcome_user_notification'", $approval);
+        $this->assertStringContainsString('check_admin_referer', $approval);
+        $this->assertStringContainsString("current_user_can('create_users')", $approval);
+        $this->assertStringContainsString("current_user_can('edit_users')", $approval);
+        $this->assertStringContainsString("current_user_can('edit_user', \$user_id)", $approval);
+        $this->assertStringContainsString("current_user_can('delete_users')", $approval);
+        $this->assertStringContainsString("current_user_can('delete_user', \$user_id)", $approval);
+        $this->assertStringContainsString("current_user_can('manage_options')", $approval);
+        $this->assertStringContainsString('is_super_admin', $approval);
+        $this->assertStringContainsString("defined('WP_CLI') && WP_CLI", $approval);
+        $this->assertStringContainsString('Lost your password', $approval);
+        $this->assertStringContainsString("do_action('user_history_registration_approved'", $approval);
+        $this->assertStringContainsString("do_action('user_history_registration_denied'", $approval);
+        $this->assertStringNotContainsString('wp_mail(', $approval);
+        $this->assertStringNotContainsString('wp_new_user_notification(', $approval);
+        $this->assertStringNotContainsString('wp_ajax_', $approval);
+        $this->assertStringNotContainsString('wp_ajax_nopriv_', $approval);
+        $this->assertStringNotContainsString('wp_generate_password', $approval);
+        $this->assertStringNotContainsString('wp_hash_password', $approval);
+        $this->assertStringNotContainsString('wp_set_password(', $approval);
+        $this->assertStringNotContainsString('user_pass', $approval);
+        $this->assertStringNotContainsString('user_nicename', $approval);
+        $this->assertStringNotContainsString('user_history_retention_days', $approval);
+        $this->assertStringNotContainsString('user_history_edit_matrix', $approval);
+        $this->assertStringNotContainsString('delete_application_password', $approval);
+        $this->assertStringNotContainsString('TRUNCATE', $approval);
+        $this->assertStringNotContainsString('ipinfo.io', $approval);
+        $this->assertStringNotContainsString('innerHTML', $approval);
+        $this->assertStringNotContainsString('add_role(', $approval);
+        $this->assertStringNotContainsString('add_cap(', $approval);
+        $this->assertStringNotContainsString('HTTP_X_FORWARDED_FOR', $approval);
+
+        $this->assertStringContainsString('boot_registration_approval', $this->source);
+        $this->assertStringContainsString('class-registration-approval.php', $this->source);
+
+        $uninstall = file_get_contents(dirname(__DIR__, 2) . '/uninstall.php');
+        $this->assertNotFalse($uninstall);
+        $this->assertStringContainsString("delete_option('user_history_registration_approval_enabled')", $uninstall);
+        $this->assertStringContainsString("delete_metadata('user', 0, 'user_history_registration_status', '', true)", $uninstall);
+        $this->assertStringContainsString("delete_metadata('user', 0, 'user_history_registration_requested_at', '', true)", $uninstall);
+    }
+
     public function test_nicename_policy_uses_capabilities_instead_of_role_slugs(): void
     {
         $this->assertStringContainsString('current_operator_can_change_nicename', $this->source);

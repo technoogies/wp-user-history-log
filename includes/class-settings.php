@@ -166,6 +166,18 @@ class User_History_Settings {
             [User_History_Inactive_Users::get_instance(), 'render_page'],
             7
         );
+
+        require_once USER_HISTORY_PLUGIN_DIR . 'includes/class-registration-approval.php';
+        $registrations = User_History_Registration_Approval::get_instance();
+        add_submenu_page(
+            self::MENU_SLUG,
+            __('Registrations', 'user-history'),
+            $registrations->menu_label(),
+            'list_users',
+            User_History_Registration_Approval::MENU_SLUG,
+            [$registrations, 'render_page'],
+            8
+        );
     }
 
     /**

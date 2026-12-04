@@ -57,6 +57,7 @@ The suite checks that:
 - login lockout stays off until an admin turns it on, counts failed sign-ins for existing accounts only, locks through the existing account lock after the chosen number of failures in the chosen window, skips a password-reset refusal and a multisite super admin, and does not store passwords;
 - application password inventory lists and revokes existing WordPress application passwords on the Sessions tab for people who can edit users and that account, does not create a password or change the account password, hides the hash, and follows the who-can-edit-whom matrix when it is on;
 - password policy stays off until an admin turns on required resets or a password age above 0, blocks sign-in and application passwords only while a reset is required, never stores a password, refuses self-reset and multisite super-admin reset, and still allows Lost your password and WP-CLI;
+- registration approval stays off until an admin turns it on, holds public registrations and multisite activations without emailing them, leaves Users → Add New and plain account inserts able to sign in, and deletes only a waiting account on deny;
 - the empty-history notice is built with text nodes instead of a jQuery `.html()` string;
 - plugin header Version matches the readme stable tag;
 - GitHub Release tags 1.8.0 and v1.8.0 normalize to the same version;

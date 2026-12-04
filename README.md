@@ -32,6 +32,7 @@ A WordPress plugin that records account history and helps admins manage users: c
 - **User CSV** - Download that same user list, including last login. Requires `manage_user_history` and `list_users`. The file does not lock or change anyone
 - **Who can edit whom** - Optional role matrix under User History. Off until an admin turns it on. Until the matrix is saved, every box starts unchecked. A matrix you already saved is left as it is. Unchecking a box stops a role that can already edit users from editing that role. It does not grant edit access. Your own profile, including nicename under Nickname, stays editable. On multisite, a super admin can still edit every user
 - **Password policy** - Optional required password reset and password age under User History. Both stay off until an admin turns them on, so an update does not change sign-in. No password is stored and no email is sent
+- **Registration approval** - Optional queue for new signups under User History. Off until an admin turns it on, so registration does not change on update. Public signups wait and cannot sign in until approved. Users → Add New is not held. This screen does not send email
 - **GitHub Release updates** - The Plugins screen shows updates from this repo’s public GitHub Releases (no WordPress.org listing and no GitHub token)
 - **Privacy Export** - WordPress personal-data export includes decrypted account history, plus any staff note, tags, and last login. Erasure removes the note, tags, and last-login stamp. The audit trail stays unless an operator explicitly allows removal
 - **Multisite Compatible** - Works with WordPress multisite installations
@@ -305,7 +306,22 @@ You can still edit your own profile. Nicename stays under Nickname. You can edit
 
 Application passwords on Sessions stay listed. They cannot be used while a reset is required, and they are not deleted. WP-CLI is not blocked. A personal-data export includes the password date and whether a reset is required. Erasing personal data does not clear those, and it does not remove account history.
 
+### Registration approval
+
+**User History → Registrations** stays off until you turn it on. Installing this version does not change who can register or who can sign in.
+
+Check **Hold new registrations for approval** and save. You need `manage_user_history` and `manage_options` to turn it on. Someone who uses the public registration form, or activates a multisite signup, shows up on that page and cannot sign in until you click **Approve**. **Users → Add New** still creates an account that can sign in, because you are the one creating it.
+
+This page does not send a welcome email or a role-change email. WordPress's usual new-account email is held for people in the queue, so they are not emailed while they wait. After you approve someone, they use **Lost your password** if they still need a password. **Deny** deletes that new account. It does not delete anyone who is not waiting. Accounts that already existed are not added to the list.
+
+If you turn the switch off again, new signups work as before. Anyone still waiting stays waiting until you approve or deny them. Who Can Edit Whom still applies when that matrix is on. A personal-data export includes the waiting flag only while they are waiting. Erasing personal data does not approve them, and it does not remove account history.
+
 ## Changelog
+
+### 1.19.0
+- Added User History → Registrations. It stays off until an admin turns it on, so an update does not change registration or sign-in
+- Public registrations and multisite signup activations wait in the queue and cannot sign in until approved. Users → Add New is not held
+- Approve does not send email. Deny deletes only that waiting account. WordPress's new-account email is held while someone is waiting
 
 ### 1.18.0
 - Added User History → Inactive, a read-only list of accounts on this site with no last-login time, or a last login older than the number of days on the page

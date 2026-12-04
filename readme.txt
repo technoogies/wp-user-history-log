@@ -4,7 +4,7 @@ Tags: user history, user log, audit log, change username, user tracking
 Requires at least: 6.0
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.18.0
+Stable tag: 1.19.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,6 +39,7 @@ User History tracks all changes made to user profiles and displays a complete hi
 * **User CSV** - Download that same user list, including last login. Requires manage_user_history and list_users. The file does not lock or change anyone
 * **Who can edit whom** - Optional role matrix under User History. Off until an admin turns it on. Until the matrix is saved, every box starts unchecked. A matrix you already saved is left as it is. Unchecking a box stops a role that can already edit users from editing that role. It does not grant edit access. Your own profile, including nicename under Nickname, stays editable. On multisite, a super admin can still edit every user
 * **Password policy** - Optional required password reset and password age. Both stay off until an admin turns them on, so an update does not change sign-in. No password is stored and no email is sent
+* **Registration approval** - Optional queue for new signups. Off until an admin turns it on, so registration does not change on update. Public signups wait and cannot sign in until approved. Users → Add New is not held. This screen does not send email
 * **GitHub updates** - Plugins screen shows updates from this repo's public GitHub Releases
 * **Privacy Export** - WordPress personal-data export includes account history, plus any staff note, tags, and last login. Erasure removes the note, tags, and last-login stamp. The audit trail stays unless explicitly allowed
 * **Multisite Compatible** - Works with WordPress multisite installations
@@ -205,6 +206,12 @@ Open Users, then Edit user. Staff notes is on that screen for people who can edi
 
 Open Users → Edit user, or your own profile, and check Turn off Gravatar and profile photo for this user. It stays unchecked until you do that. Only that user gets a blank image from this site. Subscribers and staff work the same way. There is no site-wide switch and no new role. The user_history_disable_gravatar filter can change the choice for one user.
 
+= How do I approve new registrations? =
+
+Open User History → Registrations. The box is unchecked, and registration works the way it does today. Check Hold new registrations for approval and save when new people should wait. You need manage_user_history and manage_options to turn it on.
+
+Someone who uses the public registration form, or activates a multisite signup, is listed on that page and cannot sign in until you approve them. Users → Add New still creates an account that can sign in. This page does not send a welcome email or a role-change email. WordPress's new-account email is held for people who land in the queue. After you approve someone, they use Lost your password if they still need a password. Deny deletes that new account only. People who already had accounts are not added to the list. If you turn the switch off later, new signups work as before, and anyone still waiting stays waiting until you approve or deny them.
+
 = How do I restrict registration usernames? =
 
 Open User History → Username Restrictions and turn the feature on. It stays off until you do. Block exact names or fragments, optionally disallow spaces, and use Test Usernames to see the same reasons. Existing accounts are never renamed. Users → Add New and Change Username bypass the rules unless you also apply them to administrators. Restrict Usernames settings are imported once if present; the switch is not turned on automatically.
@@ -216,6 +223,11 @@ Open User History → Username Restrictions and turn the feature on. It stays of
 3. Search results showing users found by previous email/username
 
 == Changelog ==
+
+= 1.19.0 =
+* Added User History → Registrations. It stays off until an admin turns it on, so an update does not change registration or sign-in
+* Public registrations and multisite signup activations wait in the queue and cannot sign in until approved. Users → Add New is not held
+* Approve does not send email. Deny deletes only that waiting account. WordPress's new-account email is held while someone is waiting
 
 = 1.18.0 =
 * Added User History → Inactive, a read-only list of accounts on this site with no last-login time, or a last login older than the number of days on the page
@@ -379,6 +391,9 @@ Open User History → Username Restrictions and turn the feature on. It stays of
 * Account History display on user edit page
 
 == Upgrade Notice ==
+
+= 1.19.0 =
+User History → Registrations is off until you turn it on. Registration and sign-in do not change on update. The page does not send welcome or role-change email.
 
 = 1.18.0 =
 User History → Inactive lists accounts that have not signed in for the number of days on the page, or that have no last-login time. The page only looks. Sign-in does not change, and there is no on/off switch.

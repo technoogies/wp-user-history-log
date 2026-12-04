@@ -630,6 +630,59 @@ final class PluginSourceSecurityTest extends TestCase
         $this->assertStringContainsString("delete_metadata('user', 0, 'user_history_registration_requested_at', '', true)", $uninstall);
     }
 
+    public function test_welcome_and_role_emails_stay_off_and_skip_waiting_signups(): void
+    {
+        $emails = file_get_contents(dirname(__DIR__, 2) . '/includes/class-emails.php');
+        $this->assertNotFalse($emails);
+
+        $this->assertStringContainsString("if (!defined('ABSPATH'))", $emails);
+        $this->assertStringContainsString("OPTION_WELCOME_ENABLED = 'user_history_welcome_email_enabled'", $emails);
+        $this->assertStringContainsString("OPTION_ROLE_ENABLED = 'user_history_role_email_enabled'", $emails);
+        $this->assertStringContainsString("get_option(self::OPTION_WELCOME_ENABLED, '0')", $emails);
+        $this->assertStringContainsString("get_option(self::OPTION_ROLE_ENABLED, '0')", $emails);
+        $this->assertMatchesRegularExpression("/'default'\\s*=>\\s*'0'/", $emails);
+        $this->assertStringContainsString('current_operator_can_save', $emails);
+        $this->assertStringContainsString('User_History::CLEAR_HISTORY_CAPABILITY', $emails);
+        $this->assertStringContainsString("current_user_can('manage_options')", $emails);
+        $this->assertStringContainsString("defined('WP_CLI') && WP_CLI", $emails);
+        $this->assertStringContainsString("add_action('user_history_registration_pending'", $emails);
+        $this->assertStringContainsString('->is_pending(', $emails);
+        $this->assertStringContainsString('wp_mail(', $emails);
+        $this->assertStringNotContainsString('user_history_registration_approved', $emails);
+        $this->assertStringNotContainsString('wp_new_user_notification(', $emails);
+        $this->assertStringNotContainsString('wp_ajax_', $emails);
+        $this->assertStringNotContainsString('wp_ajax_nopriv_', $emails);
+        $this->assertStringNotContainsString('wp_generate_password', $emails);
+        $this->assertStringNotContainsString('wp_hash_password', $emails);
+        $this->assertStringNotContainsString('wp_set_password(', $emails);
+        $this->assertStringNotContainsString('user_pass', $emails);
+        $this->assertStringNotContainsString('user_history_retention_days', $emails);
+        $this->assertStringNotContainsString('user_history_edit_matrix', $emails);
+        $this->assertStringNotContainsString('delete_application_password', $emails);
+        $this->assertStringNotContainsString('TRUNCATE', $emails);
+        $this->assertStringNotContainsString('ipinfo.io', $emails);
+        $this->assertStringNotContainsString('innerHTML', $emails);
+        $this->assertStringNotContainsString('add_role(', $emails);
+        $this->assertStringNotContainsString('add_cap(', $emails);
+        $this->assertStringNotContainsString('HTTP_X_FORWARDED_FOR', $emails);
+
+        $this->assertStringContainsString('boot_emails', $this->source);
+        $this->assertStringContainsString('class-emails.php', $this->source);
+
+        $approval = file_get_contents(dirname(__DIR__, 2) . '/includes/class-registration-approval.php');
+        $this->assertNotFalse($approval);
+        $this->assertStringNotContainsString('wp_mail(', $approval);
+
+        $uninstall = file_get_contents(dirname(__DIR__, 2) . '/uninstall.php');
+        $this->assertNotFalse($uninstall);
+        $this->assertStringContainsString("delete_option('user_history_welcome_email_enabled')", $uninstall);
+        $this->assertStringContainsString("delete_option('user_history_welcome_email_subject')", $uninstall);
+        $this->assertStringContainsString("delete_option('user_history_welcome_email_body')", $uninstall);
+        $this->assertStringContainsString("delete_option('user_history_role_email_enabled')", $uninstall);
+        $this->assertStringContainsString("delete_option('user_history_role_email_subject')", $uninstall);
+        $this->assertStringContainsString("delete_option('user_history_role_email_body')", $uninstall);
+    }
+
     public function test_nicename_policy_uses_capabilities_instead_of_role_slugs(): void
     {
         $this->assertStringContainsString('current_operator_can_change_nicename', $this->source);

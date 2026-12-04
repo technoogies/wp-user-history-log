@@ -155,6 +155,17 @@ class User_History_Settings {
             [User_History_Password_Policy::get_instance(), 'render_settings_page'],
             6
         );
+
+        require_once USER_HISTORY_PLUGIN_DIR . 'includes/class-inactive-users.php';
+        add_submenu_page(
+            self::MENU_SLUG,
+            __('Inactive users', 'user-history'),
+            __('Inactive', 'user-history'),
+            'list_users',
+            User_History_Inactive_Users::MENU_SLUG,
+            [User_History_Inactive_Users::get_instance(), 'render_page'],
+            7
+        );
     }
 
     /**

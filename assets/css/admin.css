@@ -365,6 +365,42 @@
     margin-top: 0;
 }
 
+.user-history-password-badge,
+.user-history-password-reset-button {
+    color: #b32d2e;
+}
+
+.user-history-password-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 3px;
+    background: #fcf0f1;
+    border-color: #b32d2e;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.user-history-password-reset-button {
+    border-color: #b32d2e;
+}
+
+.user-history-password-reset-message {
+    display: inline-block;
+    margin-left: 8px;
+}
+
+.user-history-password-reset-message.success {
+    color: #1e4620;
+}
+
+.user-history-password-reset-message.error {
+    color: #b32d2e;
+}
+
+.user-history-password-reset-list {
+    margin-top: 0;
+}
+
 /* ==========================================================================
    Activity Log
    ========================================================================== */

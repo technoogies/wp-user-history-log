@@ -437,6 +437,59 @@ final class PluginSourceSecurityTest extends TestCase
         $this->assertStringNotContainsString('delete_application_password', $uninstall);
     }
 
+    public function test_password_policy_stays_off_and_does_not_store_passwords(): void
+    {
+        $policy = file_get_contents(dirname(__DIR__, 2) . '/includes/class-password-policy.php');
+        $this->assertNotFalse($policy);
+
+        $this->assertStringContainsString("if (!defined('ABSPATH'))", $policy);
+        $this->assertStringContainsString("OPTION_FORCE_ENABLED = 'user_history_force_password_reset_enabled'", $policy);
+        $this->assertStringContainsString("OPTION_MAX_AGE_DAYS = 'user_history_password_max_age_days'", $policy);
+        $this->assertStringContainsString("get_option(self::OPTION_FORCE_ENABLED, '0')", $policy);
+        $this->assertStringContainsString("get_option(self::OPTION_MAX_AGE_DAYS, 0)", $policy);
+        $this->assertStringContainsString("wp_ajax_' . self::AJAX_ACTION", $policy);
+        $this->assertStringNotContainsString('wp_ajax_nopriv_', $policy);
+        $this->assertStringContainsString("current_user_can('edit_users')", $policy);
+        $this->assertStringContainsString("current_user_can('edit_user', \$user_id)", $policy);
+        $this->assertStringContainsString('is_super_admin', $policy);
+        $this->assertStringContainsString("defined('WP_CLI') && WP_CLI", $policy);
+        $this->assertStringContainsString('check_ajax_referer', $policy);
+        $this->assertStringContainsString('Lost your password', $policy);
+        $this->assertStringNotContainsString('allow_password_reset', $policy);
+        $this->assertStringNotContainsString('retrieve_password(', $policy);
+        $this->assertStringNotContainsString('wp_mail(', $policy);
+        $this->assertStringNotContainsString('wp_hash_password', $policy);
+        $this->assertStringNotContainsString('wp_generate_password', $policy);
+        $this->assertStringNotContainsString('wp_set_password(', $policy);
+        $this->assertStringNotContainsString('delete_application_password', $policy);
+        $this->assertStringNotContainsString('user_history_retention_days', $policy);
+        $this->assertStringNotContainsString('user_nicename', $policy);
+        $this->assertStringNotContainsString('TRUNCATE', $policy);
+        $this->assertStringNotContainsString('ipinfo.io', $policy);
+        $this->assertStringNotContainsString('innerHTML', $policy);
+        $this->assertStringNotContainsString('add_role(', $policy);
+        $this->assertStringNotContainsString('add_cap(', $policy);
+        $this->assertStringNotContainsString('wp_privacy_personal_data_erasers', $policy);
+
+        $this->assertStringContainsString('boot_password_policy', $this->source);
+        $this->assertStringContainsString('class-password-policy.php', $this->source);
+
+        $script = file_get_contents(dirname(__DIR__, 2) . '/assets/js/admin.js');
+        $this->assertNotFalse($script);
+        $this->assertStringContainsString('initPasswordResetToggle', $script);
+        $this->assertStringContainsString('placeNicenameField', $script);
+        $this->assertStringNotContainsString('innerHTML', $script);
+
+        $uninstall = file_get_contents(dirname(__DIR__, 2) . '/uninstall.php');
+        $this->assertNotFalse($uninstall);
+        $this->assertStringContainsString("delete_option('user_history_force_password_reset_enabled')", $uninstall);
+        $this->assertStringContainsString("delete_option('user_history_password_max_age_days')", $uninstall);
+        $this->assertStringContainsString("delete_option('user_history_password_age_started_at')", $uninstall);
+        $this->assertStringContainsString("delete_option('user_history_password_reset_message')", $uninstall);
+        $this->assertStringContainsString("delete_metadata('user', 0, 'user_history_force_password_reset', '', true)", $uninstall);
+        $this->assertStringContainsString("delete_metadata('user', 0, 'user_history_password_changed_at', '', true)", $uninstall);
+    }
+
     public function test_nicename_policy_uses_capabilities_instead_of_role_slugs(): void
     {
         $this->assertStringContainsString('current_operator_can_change_nicename', $this->source);

@@ -4,7 +4,7 @@ Tags: user history, user log, audit log, change username, user tracking
 Requires at least: 6.0
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.15.0
+Stable tag: 1.16.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -36,6 +36,7 @@ User History tracks all changes made to user profiles and displays a complete hi
 * **Duplicate users** - A read-only User History screen that lists accounts on this site sharing an email or username
 * **User CSV** - Download that same user list, including last login. Requires manage_user_history and list_users. The file does not lock or change anyone
 * **Who can edit whom** - Optional role matrix under User History. Off until an admin turns it on. Unchecking a box stops a role that can already edit users from editing that role. It does not grant edit access. Your own profile, including nicename under Nickname, stays editable
+* **Password policy** - Optional required password reset and password age. Both stay off until an admin turns them on, so an update does not change sign-in. No password is stored and no email is sent
 * **GitHub updates** - Plugins screen shows updates from this repo's public GitHub Releases
 * **Privacy Export** - WordPress personal-data export includes account history, plus any staff note, tags, and last login. Erasure removes the note, tags, and last-login stamp. The audit trail stays unless explicitly allowed
 * **Multisite Compatible** - Works with WordPress multisite installations
@@ -150,6 +151,16 @@ Each row is the role doing the editing. Each column is the role on the account b
 
 You can still edit your own profile. Nicename stays under Nickname. You can edit your own nicename. Changing someone else's nicename still requires permission to edit that account. On a multisite network, a super admin can still edit every user.
 
+= How do I require a password reset? =
+
+Open User History → Password Policy. Both controls stay off until you turn them on, so installing this version does not change who can sign in.
+
+Check Allow a required password reset, then open Users → Edit user and click Require password reset. That person is signed out. The next sign-in with the old password is refused and tells them to use Lost your password. This plugin does not send the email. You cannot require a reset for yourself or for a multisite super admin. Someone who can edit users but not that account does not see the button, and the request fails. Who Can Edit Whom still applies when that matrix is on.
+
+Password age is the number on the same page. 0 means passwords do not expire. Type 1 or more days to require a reset after a password reaches that age. Accounts without a saved password date start from the day you turn this on. If a saved date is already older than the number, that person must reset on the next sign-in. Saving the page gives your own account a fresh date when the new number would otherwise sign you out. Other accounts are not refreshed. Turn the number back to 0 and passwords stop expiring. Uncheck the require-reset box and a saved flag stops blocking sign-in.
+
+Application passwords on Sessions stay listed. They cannot be used while a reset is required, and they are not deleted. WP-CLI is not blocked. A personal-data export includes the password date and whether a reset is required. Erasing personal data does not clear those, and it does not remove account history.
+
 = How are nicenames set for new users? =
 
 For new accounts, the plugin slugs the nicename from the display name, or from first and last name on Users → Add New. It is never the same as the username. If that slug is already used, a suffix such as -2 is added. Saving the rest of a profile does not rewrite an existing nicename. Nicename stays under Nickname. You can edit your own. Changing someone else's still requires permission to edit that account.
@@ -193,6 +204,11 @@ Open User History → Username Restrictions and turn the feature on. It stays of
 3. Search results showing users found by previous email/username
 
 == Changelog ==
+
+= 1.16.0 =
+* Added User History → Password Policy. Required password resets and password age both stay off until an admin turns them on
+* Require password reset signs that user out until they use Lost your password. You cannot require it for yourself or a multisite super admin. No email is sent and no password is stored
+* Password age of 0 does not expire passwords. A positive number requires a reset after that many days. Accounts without a saved date start from the day you turn it on
 
 = 1.15.0 =
 * Added an Application Passwords list on Account History → Sessions for people who can edit users
@@ -341,6 +357,9 @@ Open User History → Username Restrictions and turn the feature on. It stays of
 * Account History display on user edit page
 
 == Upgrade Notice ==
+
+= 1.16.0 =
+Password Policy is off until you turn it on. Sign-in, nicename editing, Sessions application passwords, and who can edit whom stay as they are until then.
 
 = 1.15.0 =
 Account History → Sessions lists WordPress application passwords for people who can edit that user. Revoke removes one. It does not create a password or change who can edit whom.

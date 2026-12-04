@@ -13,6 +13,7 @@
         initClearAllLogs();
         initClearActivityLog();
         initLockToggle();
+        initPasswordResetToggle();
         initDestroySessions();
         initSessionPages();
         initApplicationPasswords();
@@ -940,6 +941,83 @@
                 $button.removeClass('loading').prop('disabled', false).text(
                     action === 'unlock' ? (i18n.unlockAccount || 'Unlock Account') : (i18n.lockAccount || 'Lock Account')
                 );
+            });
+        });
+    }
+
+    function initPasswordResetToggle() {
+        if (typeof userHistoryPasswordData === 'undefined') {
+            return;
+        }
+
+        const $btn = $('#user-history-toggle-password-reset');
+        const message = document.getElementById('user-history-password-reset-message');
+        const strings = userHistoryPasswordData.i18n || {};
+
+        if (!$btn.length) {
+            return;
+        }
+
+        $btn.on('click', function (e) {
+            e.preventDefault();
+
+            const $button = $(this);
+            const action = $button.data('reset-action');
+            const confirmText = action === 'cancel'
+                ? (strings.confirmCancel || 'Cancel the required password reset?')
+                : (strings.confirmRequire || 'Require a password reset?');
+
+            if (!confirm(confirmText)) {
+                return;
+            }
+
+            if ($button.hasClass('loading')) {
+                return;
+            }
+
+            const originalLabel = action === 'cancel'
+                ? (strings.cancelLabel || 'Cancel required reset')
+                : (strings.requireLabel || 'Require password reset');
+
+            setLockMessage(message, '');
+            $button.addClass('loading').prop('disabled', true).text(strings.working || 'Working...');
+
+            $.ajax({
+                url: userHistoryPasswordData.ajaxUrl,
+                type: 'POST',
+                dataType: 'json',
+                data: {
+                    action: userHistoryPasswordData.action,
+                    nonce: userHistoryPasswordData.nonce,
+                    user_id: $button.data('user-id') || userHistoryData.userId,
+                    reset_action: action
+                }
+            })
+            .done(function (response) {
+                if (response.success) {
+                    const text = response.data && response.data.message
+                        ? response.data.message
+                        : (userHistoryData.i18n && userHistoryData.i18n.success) || 'Success.';
+                    setLockMessage(message, text, true);
+                    const required = response.data && response.data.isRequired;
+                    $button
+                        .data('reset-action', required ? 'cancel' : 'require')
+                        .toggleClass('user-history-password-reset-button', !required)
+                        .removeClass('loading')
+                        .prop('disabled', false)
+                        .text(required ? (strings.cancelLabel || 'Cancel required reset') : (strings.requireLabel || 'Require password reset'));
+                    return;
+                }
+
+                const errorText = response && response.data && response.data.message
+                    ? response.data.message
+                    : strings.errorGeneric || 'Something went wrong. Please try again.';
+                setLockMessage(message, errorText, false);
+                $button.removeClass('loading').prop('disabled', false).text(originalLabel);
+            })
+            .fail(function () {
+                setLockMessage(message, strings.errorGeneric || 'Something went wrong. Please try again.', false);
+                $button.removeClass('loading').prop('disabled', false).text(originalLabel);
             });
         });
     }

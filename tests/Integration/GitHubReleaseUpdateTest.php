@@ -22,7 +22,7 @@ final class GitHubReleaseUpdateIntegrationTest extends WP_UnitTestCase
         );
         $this->assertNotNull($checker);
         $this->assertSame(
-            '1.15.0',
+            '1.16.0',
             User_History_Update_Checker::normalize_release_tag(USER_HISTORY_VERSION)
         );
         $this->assertSame(

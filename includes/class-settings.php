@@ -144,6 +144,17 @@ class User_History_Settings {
             [User_History_Edit_Matrix::get_instance(), 'render_page'],
             5
         );
+
+        require_once USER_HISTORY_PLUGIN_DIR . 'includes/class-password-policy.php';
+        add_submenu_page(
+            self::MENU_SLUG,
+            __('Password Policy', 'user-history'),
+            __('Password Policy', 'user-history'),
+            $capability,
+            User_History_Password_Policy::MENU_SLUG,
+            [User_History_Password_Policy::get_instance(), 'render_settings_page'],
+            6
+        );
     }
 
     /**

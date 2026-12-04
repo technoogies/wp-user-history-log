@@ -54,6 +54,7 @@ The suite checks that:
 - a successful login stamps last login even when login recording is off, Users shows that time, the duplicate screen is read-only, and the CSV uses that same site user list behind manage_user_history and list_users;
 - the who-can-edit-whom matrix stays off until saved by someone with manage_user_history and manage_options, denies edit/delete/promote/remove only for unchecked pairs, does not grant edit_users, and still lets a user edit their own nicename;
 - application password inventory lists and revokes existing WordPress application passwords on the Sessions tab for people who can edit users and that account, does not create a password or change the account password, hides the hash, and follows the who-can-edit-whom matrix when it is on;
+- password policy stays off until an admin turns on required resets or a password age above 0, blocks sign-in and application passwords only while a reset is required, never stores a password, refuses self-reset and multisite super-admin reset, and still allows Lost your password and WP-CLI;
 - the empty-history notice is built with text nodes instead of a jQuery `.html()` string;
 - plugin header Version matches the readme stable tag;
 - GitHub Release tags 1.8.0 and v1.8.0 normalize to the same version;

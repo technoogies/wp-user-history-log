@@ -143,9 +143,23 @@ class User_History_Registration_Approval {
             return false;
         }
 
-        return current_user_can(User_History::CLEAR_HISTORY_CAPABILITY)
-            && current_user_can('edit_users')
-            && current_user_can('edit_user', $user_id);
+        if (!current_user_can(User_History::CLEAR_HISTORY_CAPABILITY)) {
+            return false;
+        }
+
+        if ($this->edit_matrix_denies(get_current_user_id(), $user_id)) {
+            return false;
+        }
+
+        if (current_user_can('edit_users') && current_user_can('edit_user', $user_id)) {
+            return true;
+        }
+
+        // On multisite, edit_user is limited to manage_network_users. A site
+        // admin still manages members of this site with promote_users.
+        return is_multisite()
+            && is_user_member_of_blog($user_id)
+            && current_user_can('promote_users');
     }
 
     /**
@@ -295,7 +309,7 @@ class User_History_Registration_Approval {
             return false;
         }
 
-        if (is_user_logged_in() && current_user_can('create_users')) {
+        if (is_user_logged_in() && $this->current_operator_can_add_accounts()) {
             return false;
         }
 
@@ -792,7 +806,7 @@ class User_History_Registration_Approval {
      * @return array<string,string>
      */
     public function add_bulk_actions($actions) {
-        if (!$this->queue_ui_is_active() || !current_user_can('edit_users')) {
+        if (!$this->queue_ui_is_active() || !$this->current_operator_can_review_someone()) {
             return $actions;
         }
 
@@ -1269,6 +1283,51 @@ class User_History_Registration_Approval {
         }
 
         return wp_date($format, $timestamp);
+    }
+
+    /**
+     * Users → Add New is create_users on a single site. On multisite a site
+     * admin adds people with promote_users, because create_users is limited
+     * to super admins unless the network allows new users.
+     *
+     * @return bool
+     */
+    private function current_operator_can_add_accounts() {
+        if (current_user_can('create_users')) {
+            return true;
+        }
+
+        return is_multisite() && current_user_can('promote_users');
+    }
+
+    /**
+     * Whether the Users bulk menu should offer approval actions.
+     *
+     * @return bool
+     */
+    private function current_operator_can_review_someone() {
+        if (!is_user_logged_in() || !current_user_can(User_History::CLEAR_HISTORY_CAPABILITY)) {
+            return false;
+        }
+
+        if (current_user_can('edit_users')) {
+            return true;
+        }
+
+        return is_multisite() && current_user_can('promote_users');
+    }
+
+    /**
+     * @param int $actor_id  User performing the action.
+     * @param int $target_id User being approved or denied.
+     * @return bool
+     */
+    private function edit_matrix_denies($actor_id, $target_id) {
+        if (!class_exists('User_History_Edit_Matrix')) {
+            return false;
+        }
+
+        return User_History_Edit_Matrix::get_instance()->denies((int) $actor_id, (int) $target_id);
     }
 
     /**
